@@ -1,9 +1,9 @@
 {
-  "appId": "com.ventasrapidashyo.app",
-  "appName": "Ventas Rápidas HYO",
-  "webDir": "www",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  }
+"appId": "com.ventasrapidashyo.app",
+"appName": "Ventas Rápidas HYO",
+"webDir": "www",
+"bundledWebRuntime": false,
+"server": {
+"androidScheme": "https"
+}
 }
