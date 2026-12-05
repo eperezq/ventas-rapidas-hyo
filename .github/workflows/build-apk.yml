@@ -26,16 +26,10 @@ uses: actions/checkout@v4
       java-version: '17'
 
   - name: Instalar Capacitor y generar proyecto Android
-    run: |
-      npm install
-      npx cap add android
-      npx cap sync android
+    run: npm install && npx cap add android && npx cap sync android
 
-  - name: Dar permisos a Gradle y compilar APK
-    run: |
-      cd android
-      chmod +x gradlew
-      ./gradlew assembleDebug
+  - name: Compilar APK Debug
+    run: cd android && chmod +x gradlew && ./gradlew assembleDebug
 
   - name: Subir APK listo para descargar
     uses: actions/upload-artifact@v4
