@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Ventas Rápidas HYO - App Móvil POS</title>
+    <title>Ventas Rápidas HYO - Catálogo y Punto de Venta</title>
     
     <!-- Configuración PWA / App Móvil Instalable -->
     <meta name="theme-color" content="#2563eb">
@@ -21,6 +21,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase App & Auth Compat (para inicio de sesión real con Google Gmail) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -44,29 +48,6 @@
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col pb-16 md:pb-0">
 
-    <!-- BANNER DE INSTALACIÓN MÓVIL (PWA) -->
-    <div id="install-banner" class="hidden bg-blue-600 text-white px-4 py-2.5 text-xs">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                    <i data-lucide="smartphone" class="w-4 h-4"></i>
-                </div>
-                <div>
-                    <p class="font-bold leading-tight">Instalar Ventas Rápidas HYO</p>
-                    <p class="text-[11px] text-blue-100">Úsala como app en tu celular, sin internet y a pantalla completa</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="triggerInstallApp()" class="px-3 py-1.5 bg-white text-blue-600 font-bold rounded-xl shadow-xs hover:bg-blue-50 transition-colors">
-                    Instalar
-                </button>
-                <button type="button" onclick="document.getElementById('install-banner').classList.add('hidden')" class="p-1.5 text-blue-100 hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- NAVBAR PRINCIPAL -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
@@ -82,38 +63,42 @@
                         <span id="cloud-sync-badge" class="hidden text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>Nube
                         </span>
-                        <span id="client-mode-badge" class="hidden text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Catálogo</span>
+                        <span id="role-badge" class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Catálogo</span>
                     </div>
-                    <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">App móvil de ventas rápidas, unidades y pedidos</p>
+                    <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Catálogo en línea y pedidos directos</p>
                 </div>
             </div>
 
-            
+            <!-- Navegación Central (Desktop - Solo Personal Autenticado) -->
+      
 
             <!-- Acciones Derecha -->
-            <div id="header-admin-actions" class="flex items-center gap-1.5">
-                <button type="button" onclick="enterClientCatalogPreview()" title="Ver catálogo público como lo ve el cliente" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                    <i data-lucide="store" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">Vista Cliente</span>
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-staff-login" onclick="openStaffLoginModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-blue-600"></i>
+                    <span>Acceso Equipo</span>
                 </button>
-                <button type="button" onclick="openAppGuideModal()" title="Instalar en celular, nube y respaldo" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                    <i data-lucide="smartphone" class="w-3.5 h-3.5 text-blue-600"></i>
-                    <span class="hidden sm:inline">App Móvil</span>
-                </button>
-            </div>
 
-            <!-- Botón Salir de Vista Previa Cliente -->
-            <div id="header-preview-exit" class="hidden items-center gap-2">
-                <button type="button" onclick="exitClientCatalogPreview()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                    <span>Volver a Admin</span>
-                </button>
+                <div id="staff-header-controls" class="hidden items-center gap-1.5">
+                    <button type="button" id="btn-toggle-public-preview" onclick="toggleStaffPublicView()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                        <span id="label-toggle-preview" class="hidden sm:inline">Ver Catálogo</span>
+                    </button>
+                    <button type="button" onclick="openAppGuideModal()" class="admin-only-el px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="settings" class="w-3.5 h-3.5 text-blue-600"></i>
+                        <span class="hidden sm:inline">Configurar</span>
+                    </button>
+                    <button type="button" onclick="logoutStaff()" title="Cerrar sesión y volver al catálogo público" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-xs font-semibold flex items-center gap-1 transition-colors">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- NAVEGACIÓN INFERIOR FIJA PARA CELULAR (SOLO ADMIN) -->
-    <nav id="mobile-admin-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 px-1 py-1.5 shadow-lg">
+    <!-- NAVEGACIÓN INFERIOR FIJA PARA CELULAR (SOLO PERSONAL LOGUEADO) -->
+    <nav id="mobile-admin-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 px-1 py-1.5 shadow-lg">
         <button onclick="switchTab('pos')" id="m-tab-pos" class="flex flex-col items-center py-1 text-[11px] font-semibold text-blue-600">
             <i data-lucide="zap" class="w-4 h-4 mb-0.5"></i>
             <span>Vender</span>
@@ -131,9 +116,9 @@
             <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
             <span>Clientes</span>
         </button>
-        <button onclick="switchTab('cashier')" id="m-tab-cashier" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
-            <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i>
-            <span>Resumen</span>
+        <button onclick="switchTab('team')" id="m-tab-team" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
+            <i data-lucide="shield-check" class="w-4 h-4 mb-0.5"></i>
+            <span>Equipo</span>
         </button>
     </nav>
 
@@ -141,9 +126,9 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
 
         <!-- ================================================================= -->
-        <!-- VISTA EXCLUSIVA CLIENTE: CATÁLOGO DE PRODUCTOS Y PEDIDO           -->
+        <!-- VISTA PÚBLICA CLIENTE: CATÁLOGO Y PEDIDO SIMPLE (NOMBRE + CELULAR) -->
         <!-- ================================================================= -->
-        <div id="view-client-store" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div id="view-client-store" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-7 space-y-4">
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -181,30 +166,19 @@
                         </button>
                     </div>
 
-                    <div class="p-3.5 border-b border-slate-100 space-y-2">
-                        <div class="grid grid-cols-2 gap-2">
+                    <div class="p-3.5 border-b border-slate-100 space-y-2.5">
+                        <p class="text-[11px] font-semibold text-slate-500">Completa tus datos para enviarte el pedido:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div class="relative">
                                 <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="client-order-name" oninput="renderClientHistory()" placeholder="Tu Nombre *" 
-                                    class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
+                                    class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                             </div>
                             <div class="relative">
                                 <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="tel" id="client-order-phone" oninput="renderClientHistory()" placeholder="Tu N° Celular" 
-                                    class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
+                                <input type="tel" id="client-order-phone" oninput="renderClientHistory()" placeholder="Tu N° Celular *" 
+                                    class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                             </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <select id="client-order-type" class="w-full py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500">
-                                <option value="Delivery">Delivery</option>
-                                <option value="Para llevar">Recojo en tienda</option>
-                                <option value="Local">En local</option>
-                            </select>
-                            <select id="client-order-payment" class="w-full py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500">
-                                <option value="Yape">Pagar con Yape</option>
-                                <option value="Plin">Pagar con Plin</option>
-                                <option value="Efectivo">Efectivo contraentrega</option>
-                            </select>
                         </div>
                     </div>
 
@@ -212,7 +186,7 @@
 
                     <div class="p-4 bg-white border-t border-slate-200/80 space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-slate-500">Total estimado</span>
+                            <span class="text-xs font-medium text-slate-500">Total del pedido</span>
                             <span id="client-cart-total" class="text-2xl font-extrabold text-slate-900">S/ 0.00</span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -224,13 +198,12 @@
                             <button type="button" id="client-whatsapp-order-btn" onclick="sendClientOrderWhatsApp()" disabled
                                 class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all">
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                                <span>Pedir por WhatsApp</span>
+                                <span>Enviar por WhatsApp</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Historial de Pedidos Guardados del Cliente -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                     <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-800 flex items-center gap-2">
@@ -238,15 +211,15 @@
                             <span>Mis Pedidos Realizados (<span id="client-history-count">0</span>)</span>
                         </span>
                     </div>
-                    <div id="client-orders-history" class="p-3.5 space-y-2 max-h-[280px] overflow-y-auto bg-slate-50/30"></div>
+                    <div id="client-orders-history" class="p-3.5 space-y-2 max-h-[260px] overflow-y-auto bg-slate-50/30"></div>
                 </div>
             </div>
         </div>
 
         <!-- ================================================================= -->
-        <!-- VISTA 1: NUEVA VENTA (ADMIN)                                      -->
+        <!-- VISTA 1: NUEVA VENTA (ADMIN / EMPLEADO)                           -->
         <!-- ================================================================= -->
-        <div id="view-pos" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div id="view-pos" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-7 space-y-4">
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
                     <div class="flex items-center gap-2">
@@ -354,18 +327,24 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- VISTA 2: PEDIDOS Y COMPROBANTES                                   -->
+        <!-- VISTA 2: PEDIDOS RECIBIDOS Y COMPROBANTES                         -->
         <!-- ================================================================= -->
         <div id="view-orders" class="hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Gestión de Pedidos</h2>
-                    <p class="text-xs text-slate-500">Cobra pedidos pendientes (incluidos los del catálogo cliente) o revisa comprobantes</p>
+                    <p class="text-xs text-slate-500">Pedidos enviados por clientes desde el catálogo y ventas registradas</p>
                 </div>
-                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
-                    <button onclick="filterOrders('Todos')" class="order-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs">Todos</button>
-                    <button onclick="filterOrders('Pendiente')" class="order-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pendientes</button>
-                    <button onclick="filterOrders('Pagado')" class="order-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pagados</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="pullIncomingOrdersFromCloud(true)" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Actualizar Pedidos</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="filterOrders('Todos')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs">Todos</button>
+                        <button onclick="filterOrders('Pendiente')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pendientes</button>
+                        <button onclick="filterOrders('Pagado')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pagados</button>
+                    </div>
                 </div>
             </div>
 
@@ -379,18 +358,18 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Catálogo de Productos y Categorías</h2>
-                    <p class="text-xs text-slate-500">Administra tus productos con precios y cantidades independientes por unidad y paquete</p>
+                    <p class="text-xs text-slate-500">Administra tus productos por unidad y paquete</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="shareCatalogLinkNative()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                         <span>Compartir Catálogo</span>
                     </button>
-                    <button onclick="openCategoryModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                    <button onclick="openCategoryModal()" class="admin-only-el px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
                         <span>Categoría</span>
                     </button>
-                    <button onclick="openProductModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                    <button onclick="openProductModal()" class="admin-only-el px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Nuevo Producto</span>
                     </button>
@@ -403,7 +382,6 @@
                         <i data-lucide="tags" class="w-3.5 h-3.5 text-blue-600"></i>
                         <span>Categorías Registradas</span>
                     </h3>
-                    <span class="text-[11px] text-slate-400">Edita o elimina categorías disponibles</span>
                 </div>
                 <div id="catalog-categories-list" class="flex flex-wrap gap-2"></div>
             </div>
@@ -417,7 +395,7 @@
                                 <th class="py-3 px-4">Categoría</th>
                                 <th class="py-3 px-4">Por Unidad (unid)</th>
                                 <th class="py-3 px-4">Por Paquete (paq)</th>
-                                <th class="py-3 px-4 text-right">Acciones</th>
+                                <th class="py-3 px-4 text-right admin-only-el">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="catalog-table-body" class="divide-y divide-slate-100"></tbody>
@@ -433,7 +411,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Directorio de Clientes y Catálogo WhatsApp</h2>
-                    <p class="text-xs text-slate-500">Comparte el enlace exclusivo de tu catálogo directamente al WhatsApp de cada cliente</p>
+                    <p class="text-xs text-slate-500">Comparte el enlace del catálogo directamente al WhatsApp de cada cliente</p>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <div class="relative w-full sm:w-64">
@@ -452,7 +430,7 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- VISTA 4: RESUMEN DE VENTAS Y CAJA                                 -->
+        <!-- VISTA 4: RESUMEN DE VENTAS Y CAJA (SOLO ADMIN)                    -->
         <!-- ================================================================= -->
         <div id="view-cashier" class="hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
@@ -498,9 +476,79 @@
             </div>
         </div>
 
+        <!-- ================================================================= -->
+        <!-- VISTA 5: GESTIÓN DE CUENTAS Y ROLES CON GMAIL (SOLO ADMIN)        -->
+        <!-- ================================================================= -->
+        <div id="view-team" class="hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>
+                            <span>Cuentas y Roles con Google Gmail</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Define qué correos Gmail tienen acceso como Administrador o como Empleado</p>
+                    </div>
+                    <div class="text-xs bg-blue-50 text-blue-700 px-3 py-1.5 rounded-xl font-semibold">
+                        Sesión activa: <span id="active-staff-email-label">-</span>
+                    </div>
+                </div>
+
+                <form onsubmit="addOrUpdateStaffAccount(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre del integrante</label>
+                        <input type="text" id="staff-name-input" required placeholder="Ej. María Gómez" 
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Correo Google Gmail</label>
+                        <input type="email" id="staff-email-input" required placeholder="ejemplo@gmail.com" 
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="sm:col-span-3 flex flex-col justify-end gap-1.5">
+                        <label class="block text-[11px] font-semibold text-slate-600">Rol asignado</label>
+                        <div class="flex gap-1.5">
+                            <select id="staff-role-input" class="flex-1 px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500">
+                                <option value="empleado">Empleado</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                            <button type="submit" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs shrink-0">
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-500 font-semibold">
+                                <th class="py-2.5 px-4">Usuario</th>
+                                <th class="py-2.5 px-4">Correo Gmail</th>
+                                <th class="py-2.5 px-4">Rol</th>
+                                <th class="py-2.5 px-4 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staff-accounts-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                    <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80">
+                        <p class="font-bold text-indigo-900">Rol: Administrador</p>
+                        <p class="text-[11px] text-indigo-800 mt-1">Control total: editar productos y precios, ver resumen de caja, configurar nube/WhatsApp y gestionar cuentas Gmail de empleados.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="font-bold text-slate-800">Rol: Empleado</p>
+                        <p class="text-[11px] text-slate-600 mt-1">Operación diaria: realizar ventas rápidas, recibir y cobrar pedidos del catálogo y atender clientes (sin acceso a editar catálogo, caja ni roles).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
-    <!-- BOTÓN FLOTANTE MÓVIL (ADMIN) -->
+    <!-- BOTÓN FLOTANTE MÓVIL (ADMIN/EMPLEADO) -->
     <button id="mobile-cart-fab" onclick="scrollToMobileCart()" class="hidden md:hidden fixed bottom-16 right-4 z-30 bg-blue-600 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 text-xs font-bold active:scale-95 transition-transform">
         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
         <span id="mobile-fab-count">0</span>
@@ -520,17 +568,70 @@
     <!-- MODALES                                                               -->
     <!-- ===================================================================== -->
 
-    <!-- MODAL GUÍA APP MÓVIL, NUBE FIREBASE & CONFIGURACIÓN CATÁLOGO WHATSAPP -->
+    <!-- MODAL ACCESO EQUIPO (GMAIL ADMIN / EMPLEADO) -->
+    <div id="staff-login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Acceso Administrador / Empleado</h3>
+                        <p class="text-[11px] text-slate-500">Ingresa con tu cuenta de Google Gmail</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeStaffLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <button type="button" id="btn-google-oauth" onclick="loginWithGooglePopup()" 
+                    class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-2xs transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.6 2.8C6.1 7.2 8.8 5 12 5z"/>
+                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                        <path fill="#FBBC05" d="M5.2 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.6-2.8z"/>
+                        <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.2 0-5.9-2.2-6.8-5.1l-3.6 2.8C3.5 20.4 7.4 24 12 24z"/>
+                    </svg>
+                    <span>Continuar con Google (Gmail)</span>
+                </button>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="grow border-t border-slate-200"></div>
+                    <span class="shrink mx-2 text-[10px] uppercase text-slate-400 font-semibold">o acceso directo por correo</span>
+                    <div class="grow border-t border-slate-200"></div>
+                </div>
+
+                <form onsubmit="loginWithGmailForm(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tu correo Gmail autorizado</label>
+                        <input type="email" id="login-gmail-input" required placeholder="tu.correo@gmail.com" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
+                    </div>
+                    <p id="first-admin-hint" class="text-[11px] text-slate-500 bg-blue-50/70 p-2.5 rounded-xl border border-blue-100">
+                        Si aún no hay administrador registrado, el primer correo Gmail que ingrese quedará configurado como <strong>Administrador Principal</strong>.
+                    </p>
+                    <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs">
+                        Entrar al Panel
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN NUBE FIREBASE & WHATSAPP (SOLO ADMIN) -->
     <div id="app-guide-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <i data-lucide="smartphone" class="w-5 h-5"></i>
+                        <i data-lucide="settings" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900">App Móvil & Catálogo Clientes</h3>
-                        <p class="text-[11px] text-slate-500">Nube gratuita, WhatsApp y respaldo</p>
+                        <h3 class="text-sm font-bold text-slate-900">Configuración Nube y Google</h3>
+                        <p class="text-[11px] text-slate-500">Sincronización de pedidos y autenticación Gmail</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeAppGuideModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
@@ -539,17 +640,16 @@
             </div>
 
             <div class="space-y-3 text-xs text-slate-600">
-                <!-- Sincronización en la Nube Gratis (Firebase Realtime Database) -->
                 <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200/80 space-y-2">
                     <div class="flex items-center justify-between">
                         <p class="font-bold text-sky-900 flex items-center gap-1.5">
                             <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-600"></i>
-                            Catálogo en la Nube (Gratis)
+                            Base de Datos Nube (Firebase Realtime DB)
                         </p>
                         <span id="cloud-status-label" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-sky-200">Sin conectar</span>
                     </div>
                     <p class="text-[11px] text-sky-800 leading-relaxed">
-                        Pega tu URL gratuita de <strong>Firebase Realtime Database</strong> para que tus clientes vean tus productos, precios y fotos desde cualquier celular:
+                        Conecta tu URL gratuita de Firebase para recibir todos los pedidos de los clientes en tiempo real y compartir el catálogo actualizado:
                     </p>
                     <div class="flex gap-2">
                         <input type="url" id="firebase-db-url-input" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" 
@@ -561,16 +661,29 @@
                     <div class="flex items-center justify-between pt-0.5">
                         <button type="button" onclick="syncAllToCloud(true)" class="text-[11px] font-bold text-sky-700 hover:underline flex items-center gap-1">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                            <span>Subir catálogo ahora</span>
+                            <span>Sincronizar catálogo y roles ahora</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Número de WhatsApp del Negocio -->
+                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
+                    <p class="font-bold text-indigo-900 flex items-center gap-1.5">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
+                        API Key Firebase (Opcional para ventana Google)
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="text" id="firebase-apikey-input" placeholder="AIzaSy..." 
+                            class="flex-1 px-3 py-1.5 bg-white border border-indigo-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
+                        <button type="button" onclick="saveFirebaseApiKey()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs">
+                            Guardar
+                        </button>
+                    </div>
+                </div>
+
                 <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
                     <p class="font-bold text-emerald-900 flex items-center gap-1.5">
                         <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
-                        WhatsApp del Negocio (para recibir pedidos)
+                        WhatsApp del Negocio
                     </p>
                     <div class="flex gap-2">
                         <input type="tel" id="store-whatsapp-input" placeholder="Ej. 987654321" 
@@ -591,18 +704,10 @@
                     </div>
                 </div>
 
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-600"></i>
-                        Instalar como App en el Celular
-                    </p>
-                    <p class="text-[11px] leading-relaxed">En <strong>Chrome/Brave (Android)</strong> o <strong>Safari (iPhone)</strong>, toca el menú (<span class="font-semibold">⋮</span> o <span class="font-semibold">Compartir</span>) y elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla de inicio"</strong>.</p>
-                </div>
-
                 <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-2">
                     <p class="font-bold text-blue-900 flex items-center gap-1.5">
                         <i data-lucide="database" class="w-3.5 h-3.5 text-blue-600"></i>
-                        Copia de Seguridad en el Celular
+                        Copia de Seguridad Local
                     </p>
                     <div class="flex gap-2 pt-1">
                         <button type="button" onclick="exportBackupJSON()" class="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5">
@@ -799,7 +904,7 @@
                         <i data-lucide="receipt" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900">Comprobante de Venta</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Comprobante de Pedido</h3>
                         <span id="receipt-id" class="font-mono text-xs font-bold text-blue-600">#jua-044-01</span>
                     </div>
                 </div>
@@ -822,11 +927,7 @@
                     <span id="receipt-phone" class="font-semibold text-blue-600">-</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-500">Modalidad:</span>
-                    <span id="receipt-type" class="font-semibold text-slate-800">Local</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Pago:</span>
+                    <span class="text-slate-500">Estado:</span>
                     <span id="receipt-payment" class="font-semibold text-slate-800">-</span>
                 </div>
                 <div id="receipt-change-row" class="hidden flex justify-between">
@@ -857,17 +958,28 @@
     </div>
 
     <script>
-        // =====================================================================
-        // DETECCIÓN DE MODO CATÁLOGO PARA CLIENTES (?modo=cliente)
-        // =====================================================================
         const urlParams = new URLSearchParams(window.location.search);
-        let isClientOnlyMode = urlParams.get('modo') === 'cliente';
-        let isPreviewFromAdmin = false;
+        let firebaseDbUrl = (urlParams.get('db') || localStorage.getItem('hyo_firebase_db_url') || '').replace(/\/+$/, '');
+        if (urlParams.get('db')) {
+            localStorage.setItem('hyo_firebase_db_url', firebaseDbUrl);
+        }
+        let firebaseApiKey = localStorage.getItem('hyo_firebase_apikey') || '';
 
-        // =====================================================================
-        // CONFIGURACIÓN PWA NATIVA
-        // =====================================================================
-        let deferredInstallPrompt = null;
+        let staffAccounts = JSON.parse(localStorage.getItem('hyo_staff_accounts')) || [];
+        let currentStaffSession = JSON.parse(localStorage.getItem('hyo_staff_session')) || null;
+        let staffViewingPublicCatalog = false;
+
+        function isStaffAuthenticated() {
+            return Boolean(currentStaffSession && currentStaffSession.email);
+        }
+
+        function isAdminRole() {
+            return isStaffAuthenticated() && currentStaffSession.role === 'admin';
+        }
+
+        function isPublicCatalogScreen() {
+            return !isStaffAuthenticated() || staffViewingPublicCatalog || urlParams.get('modo') === 'cliente';
+        }
 
         function setupPWA() {
             const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -882,7 +994,7 @@
             const manifestObj = {
                 name: 'Ventas Rápidas HYO',
                 short_name: 'Ventas HYO',
-                description: 'App móvil de ventas rápidas por unidad y paquete con catálogo para clientes',
+                description: 'Catálogo de productos y punto de venta móvil',
                 start_url: location.href,
                 display: 'standalone',
                 orientation: 'portrait',
@@ -898,34 +1010,6 @@
             const manifestEl = document.getElementById('pwa-manifest');
             if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
 
-            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                const swCode = `
-                    const CACHE_NAME = 'ventas-hyo-v4';
-                    self.addEventListener('install', e => { self.skipWaiting(); });
-                    self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
-                    self.addEventListener('fetch', e => {
-                        if (e.request.method !== 'GET') return;
-                        e.respondWith(
-                            fetch(e.request).then(res => {
-                                const clone = res.clone();
-                                caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
-                                return res;
-                            }).catch(() => caches.match(e.request))
-                        );
-                    });
-                `;
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-            }
-
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredInstallPrompt = e;
-                if (!isClientOnlyMode) {
-                    document.getElementById('install-banner')?.classList.remove('hidden');
-                }
-            });
-
             window.addEventListener('online', updateOnlineStatus);
             window.addEventListener('offline', updateOnlineStatus);
             updateOnlineStatus();
@@ -938,53 +1022,265 @@
             else badge.classList.remove('hidden');
         }
 
-        async function triggerInstallApp() {
-            if (deferredInstallPrompt) {
-                deferredInstallPrompt.prompt();
-                const { outcome } = await deferredInstallPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    document.getElementById('install-banner').classList.add('hidden');
-                }
-                deferredInstallPrompt = null;
-            } else {
-                openAppGuideModal();
-            }
-        }
-
         function triggerHaptic(ms = 18) {
             if (navigator.vibrate) {
                 try { navigator.vibrate(ms); } catch (e) {}
             }
         }
 
-        function openAppGuideModal() {
-            document.getElementById('store-whatsapp-input').value = storeWhatsApp || '';
-            const fbInput = document.getElementById('firebase-db-url-input');
-            if (fbInput) fbInput.value = firebaseDbUrl || '';
-            updateCloudStatusUI();
-            const modal = document.getElementById('app-guide-modal');
+        function openStaffLoginModal() {
+            const hint = document.getElementById('first-admin-hint');
+            if (hint) {
+                hint.style.display = staffAccounts.length === 0 ? 'block' : 'none';
+            }
+            const modal = document.getElementById('staff-login-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             lucide.createIcons();
         }
 
-        function closeAppGuideModal() {
-            const modal = document.getElementById('app-guide-modal');
+        function closeStaffLoginModal() {
+            const modal = document.getElementById('staff-login-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function scrollToMobileCart() {
-            document.getElementById('cart-panel')?.scrollIntoView({ behavior: 'smooth' });
+        async function loginWithGooglePopup() {
+            if (!firebaseDbUrl || !firebaseApiKey) {
+                showToast('Ingresa tu correo Gmail en el campo de abajo para entrar');
+                document.getElementById('login-gmail-input')?.focus();
+                return;
+            }
+            try {
+                if (!firebase.apps.length) {
+                    const projectId = firebaseDbUrl.replace('https://', '').split('-default-rtdb')[0].split('.')[0];
+                    firebase.initializeApp({
+                        apiKey: firebaseApiKey,
+                        authDomain: `${projectId}.firebaseapp.com`,
+                        databaseURL: firebaseDbUrl,
+                        projectId: projectId
+                    });
+                }
+                const provider = new firebase.auth.GoogleAuthProvider();
+                const result = await firebase.auth().signInWithPopup(provider);
+                const user = result.user;
+                if (user && user.email) {
+                    completeStaffLogin(user.email, user.displayName || user.email.split('@')[0]);
+                }
+            } catch (err) {
+                showToast('No se pudo abrir ventana Google. Usa el acceso directo por correo abajo.');
+            }
         }
 
-        function scrollToClientCart() {
-            document.getElementById('client-cart-panel')?.scrollIntoView({ behavior: 'smooth' });
+        function loginWithGmailForm(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-gmail-input').value.trim().toLowerCase();
+            if (!email || !email.includes('@')) {
+                showToast('Ingresa un correo Gmail válido');
+                return;
+            }
+            completeStaffLogin(email, email.split('@')[0]);
         }
 
-        // =====================================================================
-        // DATOS Y ESTADO GLOBAL
-        // =====================================================================
+        function completeStaffLogin(rawEmail, displayName) {
+            const email = rawEmail.trim().toLowerCase();
+
+            if (staffAccounts.length === 0) {
+                staffAccounts.push({
+                    id: Date.now(),
+                    name: displayName || 'Administrador',
+                    email: email,
+                    role: 'admin'
+                });
+                localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+                if (firebaseDbUrl) syncAllToCloud(false);
+            }
+
+            const account = staffAccounts.find(a => a.email.toLowerCase() === email);
+            if (!account) {
+                showToast('Este correo Gmail no tiene rol asignado. Pide acceso al Administrador.');
+                return;
+            }
+
+            currentStaffSession = {
+                email: account.email,
+                name: account.name,
+                role: account.role
+            };
+            staffViewingPublicCatalog = false;
+            localStorage.setItem('hyo_staff_session', JSON.stringify(currentStaffSession));
+
+            if (urlParams.get('modo') === 'cliente') {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('modo');
+                window.history.replaceState({}, '', cleanUrl.toString());
+            }
+
+            closeStaffLoginModal();
+            applyRolePermissionsAndView();
+            pullIncomingOrdersFromCloud(false);
+            showToast(`Bienvenido ${account.name} (${account.role === 'admin' ? 'Administrador' : 'Empleado'})`);
+        }
+
+        function logoutStaff() {
+            currentStaffSession = null;
+            staffViewingPublicCatalog = false;
+            localStorage.removeItem('hyo_staff_session');
+            applyRolePermissionsAndView();
+            showToast('Sesión cerrada. Volviste al catálogo público');
+        }
+
+        function toggleStaffPublicView() {
+            staffViewingPublicCatalog = !staffViewingPublicCatalog;
+            applyRolePermissionsAndView();
+        }
+
+        function addOrUpdateStaffAccount(e) {
+            e.preventDefault();
+            if (!isAdminRole()) return;
+            const name = document.getElementById('staff-name-input').value.trim();
+            const email = document.getElementById('staff-email-input').value.trim().toLowerCase();
+            const role = document.getElementById('staff-role-input').value;
+
+            if (!name || !email) return;
+
+            const existing = staffAccounts.find(a => a.email.toLowerCase() === email);
+            if (existing) {
+                existing.name = name;
+                existing.role = role;
+                if (currentStaffSession && currentStaffSession.email === email) {
+                    currentStaffSession.role = role;
+                    currentStaffSession.name = name;
+                    localStorage.setItem('hyo_staff_session', JSON.stringify(currentStaffSession));
+                }
+                showToast('Rol de cuenta actualizado');
+            } else {
+                staffAccounts.push({
+                    id: Date.now(),
+                    name,
+                    email,
+                    role
+                });
+                showToast(`Cuenta ${email} agregada como ${role}`);
+            }
+
+            document.getElementById('staff-name-input').value = '';
+            document.getElementById('staff-email-input').value = '';
+            localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+            if (firebaseDbUrl) syncAllToCloud(false);
+            renderStaffAccounts();
+        }
+
+        function removeStaffAccount(id) {
+            if (!isAdminRole()) return;
+            const target = staffAccounts.find(a => a.id === id);
+            if (!target) return;
+            if (currentStaffSession && target.email === currentStaffSession.email) {
+                showToast('No puedes eliminar tu propia cuenta activa');
+                return;
+            }
+            staffAccounts = staffAccounts.filter(a => a.id !== id);
+            localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+            if (firebaseDbUrl) syncAllToCloud(false);
+            renderStaffAccounts();
+            showToast('Cuenta eliminada');
+        }
+
+        function renderStaffAccounts() {
+            const tbody = document.getElementById('staff-accounts-tbody');
+            const activeLabel = document.getElementById('active-staff-email-label');
+            if (activeLabel && currentStaffSession) {
+                activeLabel.textContent = `${currentStaffSession.email} (${currentStaffSession.role})`;
+            }
+            if (!tbody) return;
+
+            tbody.innerHTML = staffAccounts.map(acc => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-2.5 px-4 font-semibold text-slate-800">${acc.name}</td>
+                    <td class="py-2.5 px-4 text-slate-600">${acc.email}</td>
+                    <td class="py-2.5 px-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            acc.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-blue-100 text-blue-700'
+                        }">${acc.role === 'admin' ? 'Administrador' : 'Empleado'}</span>
+                    </td>
+                    <td class="py-2.5 px-4 text-right">
+                        <button type="button" onclick="removeStaffAccount(${acc.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg">
+                            Quitar
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function applyRolePermissionsAndView() {
+            const adminViews = ['view-pos', 'view-orders', 'view-catalog', 'view-customers', 'view-cashier', 'view-team'];
+            const clientView = document.getElementById('view-client-store');
+            const desktopNav = document.getElementById('desktop-admin-nav');
+            const mobileNav = document.getElementById('mobile-admin-nav');
+            const loginBtn = document.getElementById('btn-staff-login');
+            const staffControls = document.getElementById('staff-header-controls');
+            const roleBadge = document.getElementById('role-badge');
+            const subtitle = document.getElementById('header-subtitle');
+            const previewLabel = document.getElementById('label-toggle-preview');
+
+            document.querySelectorAll('.admin-only-el').forEach(el => {
+                if (isAdminRole()) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            if (isStaffAuthenticated()) {
+                loginBtn?.classList.add('hidden');
+                staffControls?.classList.remove('hidden');
+                staffControls?.classList.add('flex');
+                if (roleBadge) {
+                    roleBadge.textContent = isAdminRole() ? 'Admin' : 'Empleado';
+                    roleBadge.className = isAdminRole()
+                        ? 'text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md'
+                        : 'text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md';
+                }
+            } else {
+                loginBtn?.classList.remove('hidden');
+                staffControls?.classList.add('hidden');
+                staffControls?.classList.remove('flex');
+                if (roleBadge) {
+                    roleBadge.textContent = 'Catálogo';
+                    roleBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md';
+                }
+            }
+
+            if (isPublicCatalogScreen()) {
+                adminViews.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+                clientView?.classList.remove('hidden');
+                desktopNav?.classList.add('hidden');
+                desktopNav?.classList.remove('md:flex');
+                mobileNav?.classList.add('hidden');
+                document.getElementById('mobile-cart-fab')?.classList.add('hidden');
+                if (subtitle) subtitle.textContent = 'Catálogo en línea y pedidos directos';
+                if (previewLabel) previewLabel.textContent = 'Volver al Panel';
+
+                const preName = urlParams.get('cliente');
+                const prePhone = urlParams.get('cel');
+                if (preName) document.getElementById('client-order-name').value = preName;
+                if (prePhone) document.getElementById('client-order-phone').value = prePhone;
+
+                renderClientCategories();
+                renderClientProducts();
+                renderClientCart();
+                renderClientHistory();
+            } else {
+                clientView?.classList.add('hidden');
+                desktopNav?.classList.remove('hidden');
+                desktopNav?.classList.add('md:flex');
+                mobileNav?.classList.remove('hidden');
+                mobileNav?.classList.add('md:hidden');
+                document.getElementById('client-mobile-fab')?.classList.add('hidden');
+                if (subtitle) subtitle.textContent = 'Panel de gestión de ventas y pedidos';
+                if (previewLabel) previewLabel.textContent = 'Ver Catálogo';
+                switchTab('orders');
+            }
+            lucide.createIcons();
+        }
+
         const AVAILABLE_UNITS = [
             { value: 'unid', label: 'Unidad' },
             { value: 'paq', label: 'Paquete' }
@@ -1028,17 +1324,12 @@
         let clientSavedOrders = JSON.parse(localStorage.getItem('hyo_client_orders')) || [];
         let customers = JSON.parse(localStorage.getItem('hyo_customers')) || [];
         let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '';
-        let firebaseDbUrl = (urlParams.get('db') || localStorage.getItem('hyo_firebase_db_url') || '').replace(/\/+$/, '');
-        if (urlParams.get('db')) {
-            localStorage.setItem('hyo_firebase_db_url', firebaseDbUrl);
-        }
         let cloudPollTimer = null;
 
         let selectedCategory = 'Todos';
         let clientSelectedCategory = 'Todos';
         let clientCart = [];
         let orderStatusFilter = 'Todos';
-        let currentReceiptOrder = null;
         let currentProductImage = '';
         let categoryToDelete = null;
         let customerToDeleteId = null;
@@ -1053,14 +1344,12 @@
             localStorage.setItem('hyo_orders', JSON.stringify(orders));
             localStorage.setItem('hyo_client_orders', JSON.stringify(clientSavedOrders));
             localStorage.setItem('hyo_customers', JSON.stringify(customers));
-            if (firebaseDbUrl && !isClientOnlyMode) {
+            localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+            if (firebaseDbUrl && isStaffAuthenticated()) {
                 syncAllToCloud(false);
             }
         }
 
-        // =====================================================================
-        // SINCRONIZACIÓN GRATUITA EN LA NUBE (FIREBASE REALTIME DATABASE REST)
-        // =====================================================================
         function updateCloudStatusUI() {
             const badge = document.getElementById('cloud-sync-badge');
             const label = document.getElementById('cloud-status-label');
@@ -1085,7 +1374,7 @@
                 firebaseDbUrl = '';
                 localStorage.removeItem('hyo_firebase_db_url');
                 updateCloudStatusUI();
-                showToast('Sincronización en nube desconectada');
+                showToast('Nube desconectada');
                 return;
             }
             if (!raw.startsWith('https://')) {
@@ -1099,6 +1388,13 @@
             startCloudPolling();
         }
 
+        function saveFirebaseApiKey() {
+            const key = document.getElementById('firebase-apikey-input').value.trim();
+            firebaseApiKey = key;
+            localStorage.setItem('hyo_firebase_apikey', key);
+            showToast('API Key guardada');
+        }
+
         async function syncAllToCloud(notify = false) {
             if (!firebaseDbUrl) {
                 if (notify) showToast('Primero pega tu URL de Firebase');
@@ -1109,7 +1405,8 @@
                     updatedAt: Date.now(),
                     categories,
                     products,
-                    storeWhatsApp
+                    storeWhatsApp,
+                    staffAccounts
                 };
                 const res = await fetch(`${firebaseDbUrl}/ventas_hyo_catalog.json`, {
                     method: 'PUT',
@@ -1118,16 +1415,16 @@
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 updateCloudStatusUI();
-                if (notify) showToast('Catálogo sincronizado en la nube');
+                if (notify) showToast('Catálogo y roles sincronizados en la nube');
             } catch (err) {
-                if (notify) showToast('Error al conectar con Firebase (revisa las reglas)');
+                if (notify) showToast('Error al sincronizar con Firebase (revisa las reglas)');
             }
         }
 
         async function pullCatalogFromCloud() {
             if (!firebaseDbUrl) return;
             try {
-                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_catalog.json`);
+                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_catalog.json?t=${Date.now()}`);
                 if (!res.ok) return;
                 const data = await res.json();
                 if (!data) return;
@@ -1144,43 +1441,59 @@
                     storeWhatsApp = data.storeWhatsApp.trim();
                     localStorage.setItem('hyo_store_whatsapp', storeWhatsApp);
                 }
+                if (Array.isArray(data.staffAccounts) && data.staffAccounts.length > 0) {
+                    staffAccounts = data.staffAccounts;
+                    localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+                }
 
                 renderCategories();
                 renderProducts();
                 renderCatalogTable();
-                if (isClientOnlyMode) {
-                    renderClientCategories();
-                    renderClientProducts();
-                }
+                renderClientCategories();
+                renderClientProducts();
             } catch (e) {}
         }
 
         async function pushClientOrderToCloud(order) {
-            if (!firebaseDbUrl) return;
+            if (!firebaseDbUrl) return false;
             try {
-                await fetch(`${firebaseDbUrl}/ventas_hyo_orders/${encodeURIComponent(order.id)}.json`, {
+                const safeKey = `${Date.now()}_${order.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_orders/${safeKey}.json`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(order)
+                    body: JSON.stringify({ ...order, cloudKey: safeKey })
                 });
-            } catch (e) {}
+                return res.ok;
+            } catch (e) {
+                return false;
+            }
         }
 
-        async function pullIncomingOrdersFromCloud() {
-            if (!firebaseDbUrl || isClientOnlyMode) return;
+        async function pullIncomingOrdersFromCloud(notifyIfNone = false) {
+            if (!firebaseDbUrl || !isStaffAuthenticated()) return;
             try {
-                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_orders.json`);
+                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_orders.json?t=${Date.now()}`);
                 if (!res.ok) return;
                 const data = await res.json();
-                if (!data || typeof data !== 'object') return;
+                if (!data || typeof data !== 'object') {
+                    if (notifyIfNone) showToast('No hay pedidos nuevos en la nube');
+                    return;
+                }
 
                 let added = 0;
-                Object.values(data).forEach(remoteOrder => {
-                    if (remoteOrder && remoteOrder.id && !orders.some(o => o.id === remoteOrder.id)) {
-                        orders.unshift(remoteOrder);
-                        const cleanName = (remoteOrder.customer || '').replace(/\(Catálogo\)/gi, '').trim();
-                        upsertCustomerRecord(cleanName, remoteOrder.customerPhone || '', remoteOrder);
-                        added++;
+                Object.entries(data).forEach(([key, remoteOrder]) => {
+                    if (remoteOrder && remoteOrder.id) {
+                        const uniqueMarker = remoteOrder.cloudKey || key;
+                        const alreadyExists = orders.some(o =>
+                            (o.cloudKey && o.cloudKey === uniqueMarker) ||
+                            (o.id === remoteOrder.id && o.date === remoteOrder.date)
+                        );
+                        if (!alreadyExists) {
+                            orders.unshift({ ...remoteOrder, cloudKey: uniqueMarker });
+                            const cleanName = (remoteOrder.customer || '').replace(/\(Catálogo\)/gi, '').trim();
+                            upsertCustomerRecord(cleanName, remoteOrder.customerPhone || '', remoteOrder);
+                            added++;
+                        }
                     }
                 });
 
@@ -1189,28 +1502,28 @@
                     localStorage.setItem('hyo_customers', JSON.stringify(customers));
                     renderOrders();
                     renderCustomers();
-                    showToast(`¡${added} nuevo(s) pedido(s) recibido(s) desde el catálogo!`);
+                    showToast(`¡${added} nuevo(s) pedido(s) recibido(s) de clientes!`);
+                } else if (notifyIfNone) {
+                    showToast('Pedidos actualizados al día');
                 }
-            } catch (e) {}
+            } catch (e) {
+                if (notifyIfNone) showToast('No se pudo consultar la nube');
+            }
         }
 
         function startCloudPolling() {
             if (cloudPollTimer) clearInterval(cloudPollTimer);
             if (!firebaseDbUrl) return;
             updateCloudStatusUI();
-            if (isClientOnlyMode) {
-                pullCatalogFromCloud();
-            } else {
-                pullIncomingOrdersFromCloud();
+            pullCatalogFromCloud();
+            if (isStaffAuthenticated()) {
+                pullIncomingOrdersFromCloud(false);
                 cloudPollTimer = setInterval(() => {
-                    pullIncomingOrdersFromCloud();
-                }, 12000);
+                    pullIncomingOrdersFromCloud(false);
+                }, 5000);
             }
         }
 
-        // =====================================================================
-        // GENERADOR DE CÓDIGO PERSONALIZADO: #jua-044-01
-        // =====================================================================
         function generateCustomOrderId(customerName, customerPhone) {
             const cleanBaseName = (customerName || '').replace(/\(Catálogo\)/gi, '').trim();
             const firstWord = (cleanBaseName.split(/\s+/)[0] || 'cli')
@@ -1242,89 +1555,8 @@
             return `${prefix}${nextSeq}`;
         }
 
-        // =====================================================================
-        // CONTROL DE MODO: CLIENTE CATÁLOGO VS ADMINISTRADOR
-        // =====================================================================
-        function applyInterfaceMode() {
-            const adminViews = ['view-pos', 'view-orders', 'view-catalog', 'view-customers', 'view-cashier'];
-            const clientView = document.getElementById('view-client-store');
-            const desktopNav = document.getElementById('desktop-admin-nav');
-            const mobileNav = document.getElementById('mobile-admin-nav');
-            const adminActions = document.getElementById('header-admin-actions');
-            const previewExit = document.getElementById('header-preview-exit');
-            const clientBadge = document.getElementById('client-mode-badge');
-            const subtitle = document.getElementById('header-subtitle');
-
-            if (isClientOnlyMode) {
-                adminViews.forEach(id => document.getElementById(id)?.classList.add('hidden'));
-                clientView?.classList.remove('hidden');
-                desktopNav?.classList.add('hidden');
-                desktopNav?.classList.remove('md:flex');
-                mobileNav?.classList.add('hidden');
-                adminActions?.classList.add('hidden');
-                clientBadge?.classList.remove('hidden');
-                document.getElementById('mobile-cart-fab')?.classList.add('hidden');
-                document.getElementById('install-banner')?.classList.add('hidden');
-                if (subtitle) subtitle.textContent = 'Catálogo virtual de productos y pedidos en línea';
-
-                if (isPreviewFromAdmin) {
-                    previewExit?.classList.remove('hidden');
-                    previewExit?.classList.add('flex');
-                } else {
-                    previewExit?.classList.add('hidden');
-                    previewExit?.classList.remove('flex');
-                }
-
-                const preName = urlParams.get('cliente');
-                const prePhone = urlParams.get('cel');
-                if (preName) {
-                    document.getElementById('client-order-name').value = preName;
-                    const chip = document.getElementById('client-welcome-chip');
-                    if (chip) {
-                        chip.textContent = `Hola, ${preName}`;
-                        chip.classList.remove('hidden');
-                    }
-                }
-                if (prePhone) {
-                    document.getElementById('client-order-phone').value = prePhone;
-                }
-
-                renderClientCategories();
-                renderClientProducts();
-                renderClientCart();
-                renderClientHistory();
-            } else {
-                clientView?.classList.add('hidden');
-                desktopNav?.classList.remove('hidden');
-                desktopNav?.classList.add('md:flex');
-                mobileNav?.classList.remove('hidden');
-                adminActions?.classList.remove('hidden');
-                previewExit?.classList.add('hidden');
-                previewExit?.classList.remove('flex');
-                clientBadge?.classList.add('hidden');
-                document.getElementById('client-mobile-fab')?.classList.add('hidden');
-                if (subtitle) subtitle.textContent = 'App móvil de ventas rápidas, unidades y pedidos';
-                switchTab('pos');
-            }
-            lucide.createIcons();
-        }
-
-        function enterClientCatalogPreview() {
-            isClientOnlyMode = true;
-            isPreviewFromAdmin = true;
-            applyInterfaceMode();
-            showToast('Vista previa del catálogo para clientes');
-        }
-
-        function exitClientCatalogPreview() {
-            isClientOnlyMode = false;
-            isPreviewFromAdmin = false;
-            applyInterfaceMode();
-        }
-
         function getCatalogShareUrl(customerName = '', customerPhone = '') {
             const url = new URL(window.location.href.split('?')[0]);
-            url.searchParams.set('modo', 'cliente');
             if (firebaseDbUrl) url.searchParams.set('db', firebaseDbUrl);
             if (customerName) url.searchParams.set('cliente', customerName);
             if (customerPhone) url.searchParams.set('cel', customerPhone);
@@ -1366,7 +1598,7 @@
             const cust = customers.find(c => c.id === customerId);
             if (!cust) return;
             const link = getCatalogShareUrl(cust.name, cust.phone || '');
-            const message = `¡Hola *${cust.name}*! 👋 Te compartimos el catálogo actualizado de *Ventas Rápidas HYO* para que puedas ver nuestros productos y enviar tu pedido fácilmente:\n\n${link}`;
+            const message = `¡Hola *${cust.name}*! 👋 Te compartimos el catálogo actualizado de *Ventas Rápidas HYO* para que puedas elegir tus productos y enviarnos tu pedido:\n\n${link}`;
             const cleanPhone = (cust.phone || '').replace(/\D/g, '');
             const waPhone = cleanPhone.length === 9 ? `51${cleanPhone}` : cleanPhone;
             const waUrl = waPhone
@@ -1375,9 +1607,6 @@
             window.open(waUrl, '_blank');
         }
 
-        // =====================================================================
-        // LÓGICA DEL CATÁLOGO EXCLUSIVO PARA CLIENTES
-        // =====================================================================
         function renderClientCategories() {
             const allCats = ['Todos', ...categories];
             const container = document.getElementById('client-category-filters');
@@ -1421,7 +1650,6 @@
                 grid.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-8 text-center">
                         <p class="text-xs font-semibold text-slate-600">No se encontraron productos</p>
-                        <p class="text-[11px] text-slate-400 mt-1">Prueba buscando con otro nombre o categoría.</p>
                     </div>
                 `;
                 return;
@@ -1589,7 +1817,7 @@
             }).join('');
 
             totalEl.textContent = `S/ ${total.toFixed(2)}`;
-            if (fab && isClientOnlyMode) {
+            if (fab && isPublicCatalogScreen()) {
                 fab.classList.remove('hidden');
                 document.getElementById('client-fab-count').textContent = clientCart.length;
                 document.getElementById('client-fab-total').textContent = `S/ ${total.toFixed(2)}`;
@@ -1605,7 +1833,12 @@
 
             if (!name) {
                 nameInput.focus();
-                showToast('Por favor ingresa tu nombre para enviar el pedido');
+                showToast('Por favor ingresa tu nombre');
+                return null;
+            }
+            if (!phone) {
+                phoneInput.focus();
+                showToast('Por favor ingresa tu número celular');
                 return null;
             }
             if (clientCart.length === 0) return null;
@@ -1620,8 +1853,8 @@
                 date: dateStr,
                 customer: `${name} (Catálogo)`,
                 customerPhone: phone,
-                orderType: document.getElementById('client-order-type').value,
-                paymentMethod: document.getElementById('client-order-payment').value,
+                orderType: 'Catálogo Web',
+                paymentMethod: 'Por confirmar',
                 status: 'Pendiente',
                 items: JSON.parse(JSON.stringify(clientCart)),
                 total: total,
@@ -1655,9 +1888,7 @@
             if (countEl) countEl.textContent = myOrders.length;
 
             if (myOrders.length === 0) {
-                container.innerHTML = `
-                    <p class="text-xs text-slate-400 text-center py-4">Aún no tienes pedidos guardados en este dispositivo.</p>
-                `;
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aún no tienes pedidos guardados aquí.</p>`;
                 return;
             }
 
@@ -1672,7 +1903,7 @@
                         ${o.items.map(i => `${i.quantity} ${i.unit} ${i.name}`).join(', ')}
                     </p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-                        <span class="text-[10px] font-semibold text-slate-500">${o.orderType} • ${o.paymentMethod}</span>
+                        <span class="text-[10px] font-semibold text-amber-600">${o.status}</span>
                         <button type="button" onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="text-[11px] font-bold text-blue-600 hover:underline">
                             Ver Comprobante
                         </button>
@@ -1690,14 +1921,17 @@
             saveClientPersonalOrder(newOrder);
             const cleanName = document.getElementById('client-order-name').value.trim();
             upsertCustomerRecord(cleanName, newOrder.customerPhone, newOrder);
-            saveToStorage();
-            await pushClientOrderToCloud(newOrder);
+            localStorage.setItem('hyo_orders', JSON.stringify(orders));
+            localStorage.setItem('hyo_customers', JSON.stringify(customers));
+
+            const sentToCloud = await pushClientOrderToCloud(newOrder);
             renderOrders();
             renderCustomers();
-
             showReceipt(newOrder);
             clearClientCart();
-            showToast(`¡Pedido #${newOrder.id} enviado y guardado!`);
+            showToast(sentToCloud
+                ? `¡Pedido #${newOrder.id} enviado a la tienda!`
+                : `¡Pedido #${newOrder.id} guardado!`);
         }
 
         async function sendClientOrderWhatsApp() {
@@ -1709,7 +1943,9 @@
             saveClientPersonalOrder(newOrder);
             const cleanName = document.getElementById('client-order-name').value.trim();
             upsertCustomerRecord(cleanName, newOrder.customerPhone, newOrder);
-            saveToStorage();
+            localStorage.setItem('hyo_orders', JSON.stringify(orders));
+            localStorage.setItem('hyo_customers', JSON.stringify(customers));
+
             await pushClientOrderToCloud(newOrder);
             renderOrders();
             renderCustomers();
@@ -1718,13 +1954,11 @@
                 `*NUEVO PEDIDO - VENTAS RÁPIDAS HYO*`,
                 `Pedido: *#${newOrder.id}*`,
                 `Cliente: ${cleanName}`,
-                ...(newOrder.customerPhone ? [`Celular: ${newOrder.customerPhone}`] : []),
-                `Modalidad: ${newOrder.orderType}`,
-                `Pago: ${newOrder.paymentMethod}`,
+                `Celular: ${newOrder.customerPhone}`,
                 `------------------------------`,
                 ...newOrder.items.map(i => `• ${i.quantity} ${i.unit} x ${i.name} = S/ ${(i.price * i.quantity).toFixed(2)}`),
                 `------------------------------`,
-                `*TOTAL A PAGAR: S/ ${newOrder.total.toFixed(2)}*`
+                `*TOTAL: S/ ${newOrder.total.toFixed(2)}*`
             ].join('\n');
 
             clearClientCart();
@@ -1736,9 +1970,6 @@
             window.open(waUrl, '_blank');
         }
 
-        // =====================================================================
-        // INICIALIZACIÓN Y NAVEGACIÓN ADMIN
-        // =====================================================================
         document.addEventListener('DOMContentLoaded', () => {
             setupPWA();
             updateCloudStatusUI();
@@ -1751,24 +1982,30 @@
             renderCatalogTable();
             renderCustomers();
             renderCashier();
-            applyInterfaceMode();
+            renderStaffAccounts();
+            applyRolePermissionsAndView();
             lucide.createIcons();
         });
 
         function switchTab(tab) {
+            if (!isStaffAuthenticated()) return;
+            if (!isAdminRole() && (tab === 'cashier' || tab === 'team')) {
+                showToast('Acceso solo para Administrador');
+                return;
+            }
             triggerHaptic(12);
-            const views = ['pos', 'orders', 'catalog', 'customers', 'cashier'];
+            const views = ['pos', 'orders', 'catalog', 'customers', 'cashier', 'team'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 const tabEl = document.getElementById(`tab-${v}`);
                 const mTabEl = document.getElementById(`m-tab-${v}`);
                 if (v === tab) {
-                    viewEl.classList.remove('hidden');
-                    if (tabEl) tabEl.className = "nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-blue-600 shadow-xs";
+                    viewEl?.classList.remove('hidden');
+                    if (tabEl) tabEl.className = "nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-blue-600 shadow-xs";
                     if (mTabEl) mTabEl.className = "flex flex-col items-center py-1 text-[11px] font-semibold text-blue-600 relative";
                 } else {
-                    viewEl.classList.add('hidden');
-                    if (tabEl) tabEl.className = "nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+                    viewEl?.classList.add('hidden');
+                    if (tabEl) tabEl.className = "nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
                     if (mTabEl) mTabEl.className = "flex flex-col items-center py-1 text-[11px] font-medium text-slate-500 relative";
                 }
             });
@@ -1779,10 +2016,41 @@
                 else fab.classList.add('hidden');
             }
 
-            if (tab === 'orders') renderOrders();
+            if (tab === 'orders') {
+                pullIncomingOrdersFromCloud(false);
+                renderOrders();
+            }
             if (tab === 'catalog') renderCatalogTable();
             if (tab === 'customers') renderCustomers();
             if (tab === 'cashier') renderCashier();
+            if (tab === 'team') renderStaffAccounts();
+            lucide.createIcons();
+        }
+
+        function openAppGuideModal() {
+            if (!isAdminRole()) return;
+            document.getElementById('store-whatsapp-input').value = storeWhatsApp || '';
+            document.getElementById('firebase-db-url-input').value = firebaseDbUrl || '';
+            document.getElementById('firebase-apikey-input').value = firebaseApiKey || '';
+            updateCloudStatusUI();
+            const modal = document.getElementById('app-guide-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAppGuideModal() {
+            const modal = document.getElementById('app-guide-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function scrollToMobileCart() {
+            document.getElementById('cart-panel')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToClientCart() {
+            document.getElementById('client-cart-panel')?.scrollIntoView({ behavior: 'smooth' });
         }
 
         function renderCategories() {
@@ -1829,7 +2097,6 @@
                 grid.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-8 text-center">
                         <p class="text-xs font-semibold text-slate-600">No se encontraron productos</p>
-                        <p class="text-[11px] text-slate-400 mt-1">Intenta con otro término o selecciona otra categoría.</p>
                     </div>
                 `;
                 return;
@@ -2032,8 +2299,6 @@
                         item.price = value === 'paq' ? product.packPrice : product.unitPrice;
                     }
                 }
-            } else if (field === 'name') {
-                item.name = value.trim() || 'Producto';
             }
             renderCart();
         }
@@ -2100,7 +2365,6 @@
                             <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                         </div>
                         <p class="text-xs font-semibold text-slate-600">Tu orden está vacía</p>
-                        <p class="text-[11px] mt-0.5">Selecciona productos del catálogo para ajustar su cantidad, unidad y precio</p>
                     </div>
                 `;
                 totalEl.textContent = 'S/ 0.00';
@@ -2177,7 +2441,7 @@
             }).join('');
 
             totalEl.textContent = `S/ ${total.toFixed(2)}`;
-            if (fab && !isClientOnlyMode && !document.getElementById('view-pos').classList.contains('hidden')) {
+            if (fab && !isPublicCatalogScreen() && !document.getElementById('view-pos').classList.contains('hidden')) {
                 fab.classList.remove('hidden');
                 document.getElementById('mobile-fab-count').textContent = draft.items.length;
                 document.getElementById('mobile-fab-total').textContent = `S/ ${total.toFixed(2)}`;
@@ -2276,7 +2540,6 @@
         }
 
         function showReceipt(order) {
-            currentReceiptOrder = order;
             document.getElementById('receipt-id').textContent = `#${order.id}`;
             document.getElementById('receipt-date').textContent = order.date;
             document.getElementById('receipt-customer').textContent = order.customer;
@@ -2289,8 +2552,7 @@
                 phoneRow.classList.add('hidden');
             }
 
-            document.getElementById('receipt-type').textContent = order.orderType || 'Local';
-            document.getElementById('receipt-payment').textContent = `${order.paymentMethod} (${order.status})`;
+            document.getElementById('receipt-payment').textContent = `${order.status}`;
 
             const changeRow = document.getElementById('receipt-change-row');
             if (order.paymentMethod === 'Efectivo' && order.paid > 0) {
@@ -2333,8 +2595,8 @@
                                 (status === 'Pendiente' && label === 'Pendientes') ||
                                 (status === 'Pagado' && label === 'Pagados');
                 btn.className = matches
-                    ? "order-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs"
-                    : "order-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600";
+                    ? "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs"
+                    : "order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600";
             });
             renderOrders();
         }
@@ -2364,7 +2626,6 @@
                 container.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-10 text-center">
                         <p class="text-sm font-semibold text-slate-700">No hay pedidos en esta sección</p>
-                        <p class="text-xs text-slate-400 mt-1">Los pedidos registrados desde Nueva Venta o el Catálogo Cliente aparecerán aquí.</p>
                     </div>
                 `;
                 return;
@@ -2390,7 +2651,6 @@
                                     <span class="font-semibold text-slate-800 block truncate">${o.customer}</span>
                                     ${o.customerPhone ? `<span class="text-[11px] text-blue-600 font-medium flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i>${o.customerPhone}</span>` : ''}
                                 </div>
-                                <span class="text-[11px] font-medium text-slate-500 shrink-0">${o.orderType || 'Local'} • ${o.paymentMethod}</span>
                             </div>
 
                             <div class="space-y-1 max-h-28 overflow-y-auto text-xs border-t border-slate-100 pt-2">
@@ -2471,14 +2731,9 @@
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-10 text-center">
-                        <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
-                            <i data-lucide="users" class="w-5 h-5"></i>
-                        </div>
                         <p class="text-sm font-semibold text-slate-700">No hay clientes registrados</p>
-                        <p class="text-xs text-slate-400 mt-1">Registra un cliente para enviarle el enlace de tu catálogo por WhatsApp.</p>
                     </div>
                 `;
-                lucide.createIcons();
                 return;
             }
 
@@ -2507,45 +2762,23 @@
                                     </div>
                                 </div>
                                 <div class="text-right shrink-0">
-                                    <span class="text-[10px] text-slate-400 block">Total comprado</span>
+                                    <span class="text-[10px] text-slate-400 block">Total</span>
                                     <span class="text-sm font-extrabold text-emerald-600">S/ ${totalSpent.toFixed(2)}</span>
-                                    <span class="text-[10px] text-slate-500 block">${customerOrders.length} compra(s)</span>
                                 </div>
-                            </div>
-
-                            <div class="bg-slate-50/80 rounded-xl p-2.5 space-y-1.5 max-h-36 overflow-y-auto border border-slate-100">
-                                <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Historial de compras</p>
-                                ${customerOrders.length === 0
-                                    ? `<p class="text-xs text-slate-400 py-1">Aún no tiene compras registradas.</p>`
-                                    : customerOrders.map(o => `
-                                        <div class="bg-white p-2 rounded-lg border border-slate-200/60 text-xs space-y-1">
-                                            <div class="flex items-center justify-between">
-                                                <span class="font-mono font-bold text-blue-600">#${o.id}</span>
-                                                <span class="text-[10px] text-slate-400">${o.date}</span>
-                                                <span class="font-bold text-slate-800">S/ ${o.total.toFixed(2)}</span>
-                                            </div>
-                                            <p class="text-[11px] text-slate-500 truncate">
-                                                ${o.items.map(i => `${i.quantity} ${i.unit} ${i.name}`).join(', ')}
-                                            </p>
-                                        </div>
-                                    `).join('')
-                                }
                             </div>
                         </div>
 
                         <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-1">
-                                <button type="button" onclick="openCustomerModal(${c.id})" title="Editar cliente"
-                                    class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-colors">
+                                <button type="button" onclick="openCustomerModal(${c.id})" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 </button>
-                                <button type="button" onclick="openDeleteCustomerModal(${c.id})" title="Eliminar cliente"
-                                    class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition-colors">
+                                <button type="button" onclick="openDeleteCustomerModal(${c.id})" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="shareCatalogToCustomerWhatsApp(${c.id})" title="Enviar link del catálogo por WhatsApp"
+                                <button type="button" onclick="shareCatalogToCustomerWhatsApp(${c.id})" 
                                     class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 font-semibold rounded-xl text-xs transition-colors flex items-center gap-1">
                                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                     <span>Catálogo WA</span>
@@ -2606,17 +2839,8 @@
             if (editId) {
                 const cust = customers.find(c => c.id == editId);
                 if (cust) {
-                    const prevName = cust.name;
-                    const prevPhone = cust.phone;
                     cust.name = name;
                     cust.phone = phone;
-
-                    orders.forEach(o => {
-                        if (cust.orderIds.includes(o.id) || (prevPhone && o.customerPhone === prevPhone) || o.customer === prevName) {
-                            o.customer = name;
-                            o.customerPhone = phone;
-                        }
-                    });
                 }
                 showToast('Cliente actualizado');
             } else {
@@ -2635,7 +2859,6 @@
 
             saveToStorage();
             renderCustomers();
-            renderOrders();
             closeCustomerModal();
         }
 
@@ -2644,7 +2867,7 @@
             if (!cust) return;
             customerToDeleteId = customerId;
             document.getElementById('delete-customer-message').textContent =
-                `¿Seguro que deseas eliminar a "${cust.name}" del directorio de clientes? Su historial de pedidos emitidos se conservará en Pedidos.`;
+                `¿Eliminar a "${cust.name}" del directorio de clientes?`;
             const modal = document.getElementById('delete-customer-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -2677,6 +2900,7 @@
         }
 
         function deleteProduct(id) {
+            if (!isAdminRole()) return;
             products = products.filter(p => p.id !== id);
             saveToStorage();
             renderCategories();
@@ -2686,6 +2910,7 @@
         }
 
         function openCategoryModal(catToEdit = null) {
+            if (!isAdminRole()) return;
             const modal = document.getElementById('category-modal');
             const title = document.getElementById('category-modal-title');
             const submitBtn = document.getElementById('category-modal-submit');
@@ -2716,6 +2941,7 @@
 
         function saveCategory(e) {
             e.preventDefault();
+            if (!isAdminRole()) return;
             const original = document.getElementById('edit-cat-original').value;
             const newName = document.getElementById('new-cat-name').value.trim();
             if (!newName) return;
@@ -2730,8 +2956,6 @@
                 if (!categories.some(c => c.toLowerCase() === newName.toLowerCase())) {
                     categories.push(newName);
                     showToast('Categoría creada');
-                } else {
-                    showToast('Esa categoría ya existe');
                 }
             }
 
@@ -2743,15 +2967,9 @@
         }
 
         function openDeleteCategoryModal(catName) {
-            if (categories.length <= 1) {
-                showToast('Debe existir al menos una categoría');
-                return;
-            }
+            if (!isAdminRole() || categories.length <= 1) return;
             categoryToDelete = catName;
-            const count = products.filter(p => p.category === catName).length;
-            document.getElementById('delete-cat-message').textContent = count > 0
-                ? `La categoría "${catName}" tiene ${count} producto(s) que serán movidos a otra categoría disponible.`
-                : `¿Seguro que deseas eliminar la categoría "${catName}"?`;
+            document.getElementById('delete-cat-message').textContent = `¿Eliminar la categoría "${catName}"?`;
             const modal = document.getElementById('delete-category-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -2774,12 +2992,14 @@
                         <div class="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl text-xs">
                             <span class="font-semibold text-slate-800">${cat}</span>
                             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200/60">${count}</span>
-                            <button type="button" onclick="openCategoryModal('${cat.replace(/'/g, "\\'")}')" title="Editar categoría" class="text-slate-400 hover:text-blue-600 p-0.5">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button type="button" onclick="openDeleteCategoryModal('${cat.replace(/'/g, "\\'")}')" title="Eliminar categoría" class="text-slate-400 hover:text-rose-600 p-0.5">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
+                            ${isAdminRole() ? `
+                                <button type="button" onclick="openCategoryModal('${cat.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-blue-600 p-0.5">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="openDeleteCategoryModal('${cat.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600 p-0.5">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
                         </div>
                     `;
                 }).join('');
@@ -2807,10 +3027,12 @@
                         <div class="font-bold text-slate-900">S/ ${p.packPrice.toFixed(2)}</div>
                         <div class="text-[11px] text-slate-500">Cant: <span class="font-semibold text-indigo-600">${p.packStock} paq</span></div>
                     </td>
-                    <td class="py-3 px-4 text-right space-x-1">
-                        <button onclick="openProductModal(${p.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Editar</button>
-                        <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg">Eliminar</button>
-                    </td>
+                    ${isAdminRole() ? `
+                        <td class="py-3 px-4 text-right space-x-1">
+                            <button onclick="openProductModal(${p.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Editar</button>
+                            <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg">Eliminar</button>
+                        </td>
+                    ` : ''}
                 </tr>
             `).join('');
             lucide.createIcons();
@@ -2872,6 +3094,7 @@
         }
 
         function openProductModal(productId = null) {
+            if (!isAdminRole()) return;
             const modal = document.getElementById('product-modal');
             const title = document.getElementById('product-modal-title');
             const editIdInput = document.getElementById('edit-prod-id');
@@ -2910,6 +3133,7 @@
 
         function saveProduct(e) {
             e.preventDefault();
+            if (!isAdminRole()) return;
             const editId = document.getElementById('edit-prod-id').value;
             const name = document.getElementById('prod-name').value.trim();
             const category = document.getElementById('prod-category').value;
@@ -2946,11 +3170,7 @@
                 showToast('Producto agregado');
             }
 
-            try {
-                saveToStorage();
-            } catch (err) {
-                showToast('Aviso: espacio local lleno, intenta con una imagen más ligera');
-            }
+            saveToStorage();
             renderCategories();
             renderProducts();
             renderCatalogTable();
@@ -2958,9 +3178,8 @@
         }
 
         function confirmDeleteCategory() {
-            if (!categoryToDelete) return;
+            if (!categoryToDelete || !isAdminRole()) return;
             const fallbackCat = categories.find(c => c !== categoryToDelete) || 'General';
-
             categories = categories.filter(c => c !== categoryToDelete);
             products.forEach(p => { if (p.category === categoryToDelete) p.category = fallbackCat; });
             if (selectedCategory === categoryToDelete) selectedCategory = 'Todos';
@@ -3011,9 +3230,9 @@
                 showToast('No hay ventas para exportar');
                 return;
             }
-            let csv = 'ID,Fecha,Cliente,Celular,Modalidad,MetodoPago,Estado,Total\n';
+            let csv = 'ID,Fecha,Cliente,Celular,Estado,Total\n';
             orders.forEach(o => {
-                csv += `${o.id},"${o.date}","${o.customer}","${o.customerPhone || ''}",${o.orderType || 'Local'},${o.paymentMethod},${o.status},${o.total.toFixed(2)}\n`;
+                csv += `${o.id},"${o.date}","${o.customer}","${o.customerPhone || ''}",${o.status},${o.total.toFixed(2)}\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -3026,13 +3245,14 @@
 
         function exportBackupJSON() {
             const backup = {
-                version: '2.1',
+                version: '3.0',
                 exportedAt: new Date().toISOString(),
                 categories,
                 products,
                 orders,
                 clientSavedOrders,
                 customers,
+                staffAccounts,
                 storeWhatsApp,
                 firebaseDbUrl
             };
@@ -3057,6 +3277,7 @@
                     if (Array.isArray(data.orders)) orders = data.orders;
                     if (Array.isArray(data.clientSavedOrders)) clientSavedOrders = data.clientSavedOrders;
                     if (Array.isArray(data.customers)) customers = data.customers;
+                    if (Array.isArray(data.staffAccounts)) staffAccounts = data.staffAccounts;
                     if (typeof data.storeWhatsApp === 'string') {
                         storeWhatsApp = data.storeWhatsApp;
                         localStorage.setItem('hyo_store_whatsapp', storeWhatsApp);
@@ -3073,7 +3294,7 @@
                     renderOrders();
                     renderCustomers();
                     renderCashier();
-                    renderClientHistory();
+                    renderStaffAccounts();
                     closeAppGuideModal();
                     showToast('Datos restaurados correctamente');
                 } catch (err) {
@@ -3089,7 +3310,7 @@
             toast.classList.remove('translate-y-24', 'opacity-0');
             setTimeout(() => {
                 toast.classList.add('translate-y-24', 'opacity-0');
-            }, 2500);
+            }, 2600);
         }
     </script>
 </body>
