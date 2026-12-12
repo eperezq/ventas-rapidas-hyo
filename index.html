@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -100,12 +100,6 @@
 
             <!-- Acciones Derecha -->
             <div class="flex items-center gap-1.5">
-                <!-- Botón visible para público general (sin sesión) -->
-                <button type="button" id="btn-staff-login" onclick="openStaffLoginModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                    <i data-lucide="lock" class="w-3.5 h-3.5 text-blue-600"></i>
-                    <span>Acceso Equipo</span>
-                </button>
-
                 <!-- Botones visibles solo para Admin / Empleado logueado -->
                 <div id="staff-header-controls" class="hidden items-center gap-1.5">
                     <button type="button" id="btn-toggle-public-preview" onclick="toggleStaffPublicView()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold flex items-center gap-1.5 transition-colors">
@@ -125,7 +119,30 @@
         </div>
     </header>
 
-    
+    <!-- NAVEGACIÓN INFERIOR FIJA PARA CELULAR (SOLO PERSONAL LOGUEADO) -->
+    <nav id="mobile-admin-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 px-1 py-1.5 shadow-lg">
+        <button onclick="switchTab('pos')" id="m-tab-pos" class="flex flex-col items-center py-1 text-[11px] font-semibold text-blue-600">
+            <i data-lucide="zap" class="w-4 h-4 mb-0.5"></i>
+            <span>Vender</span>
+        </button>
+        <button onclick="switchTab('orders')" id="m-tab-orders" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500 relative">
+            <i data-lucide="clipboard-list" class="w-4 h-4 mb-0.5"></i>
+            <span>Pedidos</span>
+            <span id="m-orders-badge" class="hidden absolute top-0.5 right-3 bg-amber-500 text-white text-[9px] font-bold px-1 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('catalog')" id="m-tab-catalog" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
+            <i data-lucide="package" class="w-4 h-4 mb-0.5"></i>
+            <span>Productos</span>
+        </button>
+        <button onclick="switchTab('customers')" id="m-tab-customers" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
+            <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
+            <span>Clientes</span>
+        </button>
+        <button onclick="switchTab('team')" id="m-tab-team" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
+            <i data-lucide="shield-check" class="w-4 h-4 mb-0.5"></i>
+            <span>Equipo</span>
+        </button>
+    </nav>
 
     <!-- CONTENIDO PRINCIPAL CENTRADO -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
@@ -1246,7 +1263,6 @@
             const clientView = document.getElementById('view-client-store');
             const desktopNav = document.getElementById('desktop-admin-nav');
             const mobileNav = document.getElementById('mobile-admin-nav');
-            const loginBtn = document.getElementById('btn-staff-login');
             const staffControls = document.getElementById('staff-header-controls');
             const roleBadge = document.getElementById('role-badge');
             const subtitle = document.getElementById('header-subtitle');
@@ -1259,7 +1275,6 @@
             });
 
             if (isStaffAuthenticated()) {
-                loginBtn?.classList.add('hidden');
                 staffControls?.classList.remove('hidden');
                 staffControls?.classList.add('flex');
                 if (roleBadge) {
@@ -1267,6 +1282,41 @@
                     roleBadge.className = isAdminRole()
                         ? 'text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md'
                         : 'text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md';
+                }
+            } else {
+                staffControls?.classList.add('hidden');
+                staffControls?.classList.remove('flex');
+                if (roleBadge) {
+                    roleBadge.textContent = 'Catálogo';
+                    roleBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md';
+                }
+            }
+
+            if (isPublicCatalogScreen()) {
+                // Ocultar por completo toda interfaz de administrador
+                adminViews.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+                clientView?.classList.remove('hidden');
+                desktopNav?.classList.add('hidden');
+                desktopNav?.classList.remove('md:flex');
+                mobileNav?.classList.add('hidden');
+                document.getElementById('mobile-cart-fab')?.classList.add('hidden');
+                if (subtitle) subtitle.textContent = 'Catálogo en línea y pedidos directos';
+                if (previewLabel) previewLabel.textContent = 'Volver al Panel';
+
+                const preName = urlParams.get('cliente');
+                const prePhone = urlParams.get('cel');
+                if (preName) document.getElementById('client-order-name').value = preName;
+                if (prePhone) document.getElementById('client-order-phone').value = prePhone;
+
+                renderClientCategories();
+                renderClientProducts();
+                renderClientCart();
+                renderClientHistory();
+
+                // Si se abre con ?acceso=equipo o #equipo sin sesión activa, abrir modal de acceso para personal
+                const wantsStaffAccess = urlParams.get('acceso') === 'equipo' || window.location.hash === '#equipo';
+                if (wantsStaffAccess && !isStaffAuthenticated()) {
+                    openStaffLoginModal();
                 }
             } else {
                 loginBtn?.classList.remove('hidden');
@@ -3365,3 +3415,4 @@
     </script>
 </body>
 </html>
+```
