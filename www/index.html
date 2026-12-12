@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Ventas Rápidas HYO - Catálogo y Punto de Venta</title>
-    
+
     <!-- Configuración PWA / App Móvil Instalable -->
     <meta name="theme-color" content="#2563eb">
     <meta name="mobile-web-app-capable" content="yes">
@@ -19,21 +19,23 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
+    <!-- Lucide Icons (con respaldo seguro en JS si el CDN falla) -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Firebase App & Auth Compat (para inicio de sesión real con Google Gmail) -->
+    <!-- Firebase App & Auth Compat (opcional para inicio de sesión Google Gmail) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+        if (window.tailwind) {
+            window.tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                        }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
@@ -44,6 +46,11 @@
         input, select, button {
             touch-action: manipulation;
         }
+        @media (max-width: 767px) {
+            #desktop-admin-nav {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col pb-16 md:pb-0">
@@ -51,19 +58,23 @@
     <!-- NAVBAR PRINCIPAL -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-            <!-- Logo e Identidad -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
-                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <!-- Logo e Identidad con SVG inline crítico (nunca falla en WebView/móvil) + 5 toques secretos -->
+            <div id="brand-logo-trigger" onclick="handleBrandSecretTap()" class="flex items-center gap-2.5 min-w-0 cursor-pointer select-none">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                        <path d="M3 6h18"></path>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Ventas Rápidas HYO</h1>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Ventas Rápidas HYO</h1>
                         <span id="offline-indicator" class="hidden text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md">Offline</span>
                         <span id="cloud-sync-badge" class="hidden text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>Nube
                         </span>
-                        <span id="role-badge" class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Catálogo</span>
+                        <span id="role-badge" class="hidden text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md">Admin</span>
                     </div>
                     <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Catálogo en línea y pedidos directos</p>
                 </div>
@@ -71,35 +82,35 @@
 
             <!-- Navegación Central (Desktop - Solo Personal Autenticado) -->
             <nav id="desktop-admin-nav" class="hidden items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
-                <button onclick="switchTab('pos')" id="tab-pos" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-blue-600 shadow-xs">
+                <button type="button" onclick="switchTab('pos')" id="tab-pos" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
                     <i data-lucide="zap" class="w-3.5 h-3.5"></i>
                     <span>Vender</span>
                 </button>
-                <button onclick="switchTab('orders')" id="tab-orders" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                <button type="button" onclick="switchTab('orders')" id="tab-orders" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-blue-600 shadow-xs">
                     <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
                     <span>Pedidos</span>
-                    <span id="orders-badge" class="hidden bg-amber-100 text-amber-700 text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+                    <span id="orders-badge" class="hidden bg-amber-100 text-amber-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
                 </button>
-                <button onclick="switchTab('catalog')" id="tab-catalog" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                <button type="button" onclick="switchTab('catalog')" id="tab-catalog" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
                     <i data-lucide="package" class="w-3.5 h-3.5"></i>
                     <span>Productos</span>
                 </button>
-                <button onclick="switchTab('customers')" id="tab-customers" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                <button type="button" onclick="switchTab('customers')" id="tab-customers" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
                     <i data-lucide="users" class="w-3.5 h-3.5"></i>
                     <span>Clientes</span>
                 </button>
-                <button onclick="switchTab('cashier')" id="tab-cashier" class="nav-tab admin-only-el flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                <button type="button" onclick="switchTab('cashier')" id="tab-cashier" class="nav-tab admin-only-el flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
                     <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
                     <span>Resumen</span>
                 </button>
-                <button onclick="switchTab('team')" id="tab-team" class="nav-tab admin-only-el flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                <button type="button" onclick="switchTab('team')" id="tab-team" class="nav-tab admin-only-el flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
                     <span>Equipo</span>
                 </button>
             </nav>
 
-            <!-- Acciones Derecha -->
-            <div class="flex items-center gap-1.5">
+            <!-- Acciones Derecha (Completamente oculto para público/clientes sin sesión) -->
+            <div id="header-right-actions" class="hidden items-center gap-1.5 shrink-0">
                 <div id="staff-header-controls" class="hidden items-center gap-1.5">
                     <button type="button" id="btn-toggle-public-preview" onclick="toggleStaffPublicView()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold flex items-center gap-1.5 transition-colors">
                         <i data-lucide="store" class="w-3.5 h-3.5"></i>
@@ -120,24 +131,24 @@
 
     <!-- NAVEGACIÓN INFERIOR FIJA PARA CELULAR (SOLO PERSONAL LOGUEADO) -->
     <nav id="mobile-admin-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 px-1 py-1.5 shadow-lg">
-        <button onclick="switchTab('pos')" id="m-tab-pos" class="flex flex-col items-center py-1 text-[11px] font-semibold text-blue-600">
+        <button type="button" onclick="switchTab('pos')" id="m-tab-pos" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
             <i data-lucide="zap" class="w-4 h-4 mb-0.5"></i>
             <span>Vender</span>
         </button>
-        <button onclick="switchTab('orders')" id="m-tab-orders" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500 relative">
+        <button type="button" onclick="switchTab('orders')" id="m-tab-orders" class="flex flex-col items-center py-1 text-[11px] font-semibold text-blue-600 relative">
             <i data-lucide="clipboard-list" class="w-4 h-4 mb-0.5"></i>
             <span>Pedidos</span>
             <span id="m-orders-badge" class="hidden absolute top-0.5 right-3 bg-amber-500 text-white text-[9px] font-bold px-1 rounded-full">0</span>
         </button>
-        <button onclick="switchTab('catalog')" id="m-tab-catalog" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
+        <button type="button" onclick="switchTab('catalog')" id="m-tab-catalog" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
             <i data-lucide="package" class="w-4 h-4 mb-0.5"></i>
             <span>Productos</span>
         </button>
-        <button onclick="switchTab('customers')" id="m-tab-customers" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
+        <button type="button" onclick="switchTab('customers')" id="m-tab-customers" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
             <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
             <span>Clientes</span>
         </button>
-        <button onclick="switchTab('team')" id="m-tab-team" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
+        <button type="button" onclick="switchTab('team')" id="m-tab-team" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
             <i data-lucide="shield-check" class="w-4 h-4 mb-0.5"></i>
             <span>Equipo</span>
         </button>
@@ -150,6 +161,7 @@
         <!-- VISTA PÚBLICA CLIENTE: CATÁLOGO Y PEDIDO SIMPLE (NOMBRE + CELULAR) -->
         <!-- ================================================================= -->
         <div id="view-client-store" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Catálogo de Productos para el Cliente -->
             <div class="lg:col-span-7 space-y-4">
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -161,7 +173,7 @@
                     </div>
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="client-search-input" oninput="renderClientProducts()" placeholder="Buscar producto en el catálogo..." 
+                        <input type="text" id="client-search-input" oninput="renderClientProducts()" placeholder="Buscar producto en el catálogo..."
                             class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500 transition-all">
                         <button type="button" onclick="document.getElementById('client-search-input').value=''; renderClientProducts();" title="Limpiar"
                             class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
@@ -174,7 +186,8 @@
                 <div id="client-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
             </div>
 
-            <div id="client-cart-panel" class="lg:col-span-5 space-y-4 sticky top-20">
+            <!-- Panel de Pedido Simplificado (Solo Nombre y Celular) -->
+            <div id="client-cart-panel" class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                     <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-800 flex items-center gap-2">
@@ -187,17 +200,18 @@
                         </button>
                     </div>
 
+                    <!-- Solo Nombre y Número Celular -->
                     <div class="p-3.5 border-b border-slate-100 space-y-2.5">
                         <p class="text-[11px] font-semibold text-slate-500">Completa tus datos para enviarte el pedido:</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div class="relative">
                                 <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="client-order-name" oninput="renderClientHistory()" placeholder="Tu Nombre *" 
+                                <input type="text" id="client-order-name" oninput="renderClientHistory()" placeholder="Tu Nombre *"
                                     class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                             </div>
                             <div class="relative">
                                 <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="tel" id="client-order-phone" oninput="renderClientHistory()" placeholder="Tu N° Celular *" 
+                                <input type="tel" id="client-order-phone" oninput="renderClientHistory()" placeholder="Tu N° Celular *"
                                     class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                             </div>
                         </div>
@@ -225,6 +239,7 @@
                     </div>
                 </div>
 
+                <!-- Historial de Pedidos Guardados del Cliente -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                     <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-800 flex items-center gap-2">
@@ -246,7 +261,7 @@
                     <div class="flex items-center gap-2">
                         <div class="relative flex-1">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="search-input" oninput="renderProducts()" placeholder="Buscar producto..." 
+                            <input type="text" id="search-input" oninput="renderProducts()" placeholder="Buscar producto..."
                                 class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500 transition-all">
                             <button type="button" onclick="document.getElementById('search-input').value=''; renderProducts();" title="Limpiar búsqueda"
                                 class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
@@ -260,15 +275,15 @@
                 <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
             </div>
 
-            <div id="cart-panel" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden sticky top-20">
+            <div id="cart-panel" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden lg:sticky lg:top-20">
                 <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between gap-2">
                     <div id="active-orders-tabs" class="flex items-center gap-1.5 overflow-x-auto"></div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="createNewDraftOrder()" title="Nueva orden paralela" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 text-xs font-semibold flex items-center gap-1 transition-colors">
+                        <button type="button" onclick="createNewDraftOrder()" title="Nueva orden paralela" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 text-xs font-semibold flex items-center gap-1 transition-colors">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                             <span class="hidden sm:inline">Orden</span>
                         </button>
-                        <button onclick="clearCurrentDraft()" title="Vaciar orden actual" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 transition-colors">
+                        <button type="button" onclick="clearCurrentDraft()" title="Vaciar orden actual" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 transition-colors">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -278,13 +293,13 @@
                     <div class="grid grid-cols-2 gap-2">
                         <div class="relative">
                             <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="customer-name" list="customers-datalist" oninput="handleCustomerNameInput(this.value)" placeholder="Cliente o Mesa" 
+                            <input type="text" id="customer-name" list="customers-datalist" oninput="handleCustomerNameInput(this.value)" placeholder="Cliente o Mesa"
                                 class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                             <datalist id="customers-datalist"></datalist>
                         </div>
                         <div class="relative">
                             <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="tel" id="customer-phone" oninput="updateDraftField('customerPhone', this.value)" placeholder="N° Celular (Opcional)" 
+                            <input type="tel" id="customer-phone" oninput="updateDraftField('customerPhone', this.value)" placeholder="N° Celular (Opcional)"
                                 class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                         </div>
                     </div>
@@ -317,7 +332,7 @@
                     <div id="cash-calculator" class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 text-xs">
                         <div class="flex items-center gap-2">
                             <span class="text-slate-500 font-medium">Paga con S/</span>
-                            <input type="number" id="amount-paid" step="0.10" min="0" oninput="calculateChange()" placeholder="0.00" 
+                            <input type="number" id="amount-paid" step="0.10" min="0" oninput="calculateChange()" placeholder="0.00"
                                 class="w-20 px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-500">
                         </div>
                         <div>
@@ -332,11 +347,11 @@
                             <span id="cart-total" class="text-2xl font-extrabold text-slate-900">S/ 0.00</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="processOrder('Pendiente')" id="save-pending-btn" disabled 
+                            <button type="button" onclick="processOrder('Pendiente')" id="save-pending-btn" disabled
                                 class="py-2.5 px-3.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 disabled:opacity-40 text-amber-800 font-semibold rounded-xl text-xs transition-all">
                                 Pedido
                             </button>
-                            <button onclick="processOrder('Pagado')" id="checkout-btn" disabled
+                            <button type="button" onclick="processOrder('Pagado')" id="checkout-btn" disabled
                                 class="py-2.5 px-5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold rounded-xl shadow-xs transition-all flex items-center gap-1.5 text-xs">
                                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                                 <span>Cobrar</span>
@@ -362,9 +377,9 @@
                         <span>Actualizar Pedidos</span>
                     </button>
                     <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-                        <button onclick="filterOrders('Todos')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs">Todos</button>
-                        <button onclick="filterOrders('Pendiente')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pendientes</button>
-                        <button onclick="filterOrders('Pagado')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pagados</button>
+                        <button type="button" onclick="filterOrders('Todos')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs">Todos</button>
+                        <button type="button" onclick="filterOrders('Pendiente')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pendientes</button>
+                        <button type="button" onclick="filterOrders('Pagado')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pagados</button>
                     </div>
                 </div>
             </div>
@@ -386,11 +401,11 @@
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                         <span>Compartir Catálogo</span>
                     </button>
-                    <button onclick="openCategoryModal()" class="admin-only-el px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                    <button type="button" onclick="openCategoryModal()" class="admin-only-el px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
                         <span>Categoría</span>
                     </button>
-                    <button onclick="openProductModal()" class="admin-only-el px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                    <button type="button" onclick="openProductModal()" class="admin-only-el px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Nuevo Producto</span>
                     </button>
@@ -437,7 +452,7 @@
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <div class="relative w-full sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="customer-search-input" oninput="renderCustomers()" placeholder="Buscar por nombre o celular..." 
+                        <input type="text" id="customer-search-input" oninput="renderCustomers()" placeholder="Buscar por nombre o celular..."
                             class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-blue-500">
                     </div>
                     <button type="button" onclick="openCustomerModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 shrink-0">
@@ -460,11 +475,11 @@
                     <p class="text-xs text-slate-500">Control de ingresos por medio de pago y respaldo local</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="exportBackupJSON()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                    <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="hard-drive-download" class="w-4 h-4 text-blue-600"></i>
                         <span>Respaldo App</span>
                     </button>
-                    <button onclick="exportSalesCSV()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                    <button type="button" onclick="exportSalesCSV()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span>Descargar CSV</span>
                     </button>
@@ -498,9 +513,115 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- VISTA 5: GESTIÓN DE CUENTAS Y ROLES CON GMAIL (SOLO ADMIN)        -->
+        <!-- VISTA 5: EQUIPO, ROLES GMAIL Y REGISTRO DIARIO/SEMANAL            -->
         <!-- ================================================================= -->
         <div id="view-team" class="hidden space-y-5">
+            <!-- REGISTRO DE VENTAS DIARIAS Y SEMANALES -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="calendar-check-2" class="w-5 h-5 text-emerald-600"></i>
+                            <span>Registro de Ventas Diarias y Semanales</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            El monto diario se reinicia automáticamente cada día (<span id="daily-date-label" class="font-semibold text-slate-700">-</span>) y puedes consolidar o registrar lo ganado por semana.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="consolidateTodayToWeek()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                            <span>Sumar Hoy a la Semana</span>
+                        </button>
+                        <button type="button" onclick="resetDailyEarningsManual()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Reiniciar Día</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjetas Resumen Diario y Semanal -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-emerald-600 text-white p-4 rounded-2xl shadow-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-emerald-100">Monto Ganado Hoy</span>
+                            <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">Reinicio diario</span>
+                        </div>
+                        <p id="daily-earned-total" class="text-2xl font-extrabold mt-1">S/ 0.00</p>
+                        <p id="daily-earned-count" class="text-[11px] text-emerald-100 mt-1">0 ventas cobradas hoy</p>
+                    </div>
+
+                    <div class="bg-blue-50/70 border border-blue-200/80 p-4 rounded-2xl">
+                        <span class="text-xs font-semibold text-blue-800 block">Acumulado Semana Actual</span>
+                        <p id="current-week-accumulated" class="text-2xl font-extrabold text-blue-900 mt-1">S/ 0.00</p>
+                        <p id="current-week-range-label" class="text-[11px] text-blue-700 mt-1">Lunes a Domingo</p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+                        <span class="text-xs font-semibold text-slate-600 block">Total Semanas Registradas</span>
+                        <p id="weekly-registered-grand-total" class="text-2xl font-extrabold text-slate-900 mt-1">S/ 0.00</p>
+                        <p id="weekly-registered-count" class="text-[11px] text-slate-500 mt-1">0 cierres semanales</p>
+                    </div>
+                </div>
+
+                <!-- Formulario para Registrar Monto Ganado por Semana -->
+                <form onsubmit="saveWeeklyEarningsRecord(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Semana / Periodo</label>
+                        <input type="text" id="weekly-label-input" required placeholder="Ej. Semana 07/12 - 13/12"
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-[11px] font-semibold text-slate-600">Monto Ganado (S/)</label>
+                            <button type="button" onclick="loadCurrentWeekAmountIntoForm()" class="text-[10px] font-bold text-blue-600 hover:underline">
+                                Usar semana actual
+                            </button>
+                        </div>
+                        <input type="number" id="weekly-amount-input" step="0.01" min="0" required placeholder="0.00"
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="sm:col-span-5 flex flex-col justify-end">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Observación / Responsable (Opcional)</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="weekly-note-input" placeholder="Ej. Cierre semanal caja principal"
+                                class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
+                            <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs shrink-0">
+                                Registrar Semana
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Tabla de Registros Semanales + Historial Diario Archivado -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-8 overflow-x-auto border border-slate-200/80 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-500 font-semibold">
+                                    <th class="py-2.5 px-4">Semana</th>
+                                    <th class="py-2.5 px-4">Detalle</th>
+                                    <th class="py-2.5 px-4 text-right">Monto Ganado</th>
+                                    <th class="py-2.5 px-4 text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weekly-earnings-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="lg:col-span-4 border border-slate-200/80 rounded-xl p-3.5 bg-slate-50/40 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="history" class="w-3.5 h-3.5 text-slate-500"></i>
+                                <span>Días Anteriores (Archivados)</span>
+                            </h3>
+                        </div>
+                        <div id="daily-archive-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GESTIÓN DE CUENTAS Y ROLES CON GMAIL -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -515,15 +636,16 @@
                     </div>
                 </div>
 
+                <!-- Formulario para asignar rol a un correo Gmail -->
                 <form onsubmit="addOrUpdateStaffAccount(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
                     <div class="sm:col-span-4">
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre del integrante</label>
-                        <input type="text" id="staff-name-input" required placeholder="Ej. María Gómez" 
+                        <input type="text" id="staff-name-input" required placeholder="Ej. María Gómez"
                             class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
                     </div>
                     <div class="sm:col-span-5">
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Correo Google Gmail</label>
-                        <input type="email" id="staff-email-input" required placeholder="ejemplo@gmail.com" 
+                        <input type="email" id="staff-email-input" required placeholder="ejemplo@gmail.com"
                             class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
                     </div>
                     <div class="sm:col-span-3 flex flex-col justify-end gap-1.5">
@@ -540,6 +662,7 @@
                     </div>
                 </form>
 
+                <!-- Tabla de cuentas Gmail con roles -->
                 <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
@@ -554,10 +677,11 @@
                     </table>
                 </div>
 
+                <!-- Explicación de permisos por rol -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
                     <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80">
                         <p class="font-bold text-indigo-900">Rol: Administrador</p>
-                        <p class="text-[11px] text-indigo-800 mt-1">Control total: editar productos y precios, ver resumen de caja, configurar nube/WhatsApp y gestionar cuentas Gmail de empleados.</p>
+                        <p class="text-[11px] text-indigo-800 mt-1">Control total: editar productos y precios, ver resumen de caja, configurar nube/WhatsApp, gestionar cuentas Gmail y registro diario/semanal.</p>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <p class="font-bold text-slate-800">Rol: Empleado</p>
@@ -570,7 +694,7 @@
     </main>
 
     <!-- BOTÓN FLOTANTE MÓVIL (ADMIN/EMPLEADO) -->
-    <button id="mobile-cart-fab" onclick="scrollToMobileCart()" class="hidden md:hidden fixed bottom-16 right-4 z-30 bg-blue-600 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 text-xs font-bold active:scale-95 transition-transform">
+    <button type="button" id="mobile-cart-fab" onclick="scrollToMobileCart()" class="hidden md:hidden fixed bottom-16 right-4 z-30 bg-blue-600 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 text-xs font-bold active:scale-95 transition-transform">
         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
         <span id="mobile-fab-count">0</span>
         <span>•</span>
@@ -578,7 +702,7 @@
     </button>
 
     <!-- BOTÓN FLOTANTE MÓVIL (CLIENTE CATÁLOGO) -->
-    <button id="client-mobile-fab" onclick="scrollToClientCart()" class="hidden md:hidden fixed bottom-5 right-4 z-30 bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 text-xs font-bold active:scale-95 transition-transform">
+    <button type="button" id="client-mobile-fab" onclick="scrollToClientCart()" class="hidden md:hidden fixed bottom-5 right-4 z-30 bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 text-xs font-bold active:scale-95 transition-transform">
         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
         <span id="client-fab-count">0</span>
         <span>•</span>
@@ -589,7 +713,7 @@
     <!-- MODALES                                                               -->
     <!-- ===================================================================== -->
 
-    <!-- MODAL ACCESO EQUIPO (GMAIL ADMIN / EMPLEADO) -->
+    <!-- MODAL ACCESO EQUIPO (DISCRETO: ?acceso=equipo, 5 TOQUES EN LOGO O CTRL+SHIFT+L) -->
     <div id="staff-login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -608,7 +732,7 @@
             </div>
 
             <div class="space-y-3 text-xs">
-                <button type="button" id="btn-google-oauth" onclick="loginWithGooglePopup()" 
+                <button type="button" id="btn-google-oauth" onclick="loginWithGooglePopup()"
                     class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-2xs transition-colors">
                     <svg class="w-4 h-4" viewBox="0 0 24 24">
                         <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.6 2.8C6.1 7.2 8.8 5 12 5z"/>
@@ -628,7 +752,7 @@
                 <form onsubmit="loginWithGmailForm(event)" class="space-y-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tu correo Gmail autorizado</label>
-                        <input type="email" id="login-gmail-input" required placeholder="tu.correo@gmail.com" 
+                        <input type="email" id="login-gmail-input" required placeholder="tu.correo@gmail.com"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                     </div>
                     <p id="first-admin-hint" class="text-[11px] text-slate-500 bg-blue-50/70 p-2.5 rounded-xl border border-blue-100">
@@ -673,7 +797,7 @@
                         Conecta tu URL gratuita de Firebase para recibir todos los pedidos de los clientes en tiempo real y compartir el catálogo actualizado:
                     </p>
                     <div class="flex gap-2">
-                        <input type="url" id="firebase-db-url-input" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" 
+                        <input type="url" id="firebase-db-url-input" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"
                             class="flex-1 px-3 py-1.5 bg-white border border-sky-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500">
                         <button type="button" onclick="saveFirebaseDbUrl()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-xs">
                             Conectar
@@ -682,7 +806,7 @@
                     <div class="flex items-center justify-between pt-0.5">
                         <button type="button" onclick="syncAllToCloud(true)" class="text-[11px] font-bold text-sky-700 hover:underline flex items-center gap-1">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                            <span>Sincronizar catálogo y roles ahora</span>
+                            <span>Sincronizar catálogo y registros ahora</span>
                         </button>
                     </div>
                 </div>
@@ -693,7 +817,7 @@
                         API Key Firebase (Opcional para ventana Google)
                     </p>
                     <div class="flex gap-2">
-                        <input type="text" id="firebase-apikey-input" placeholder="AIzaSy..." 
+                        <input type="text" id="firebase-apikey-input" placeholder="AIzaSy..."
                             class="flex-1 px-3 py-1.5 bg-white border border-indigo-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
                         <button type="button" onclick="saveFirebaseApiKey()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs">
                             Guardar
@@ -707,7 +831,7 @@
                         WhatsApp del Negocio
                     </p>
                     <div class="flex gap-2">
-                        <input type="tel" id="store-whatsapp-input" placeholder="Ej. 987654321" 
+                        <input type="tel" id="store-whatsapp-input" placeholder="Ej. 987654321"
                             class="flex-1 px-3 py-1.5 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
                         <button type="button" onclick="saveStoreWhatsApp()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs">
                             Guardar
@@ -755,7 +879,7 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="product-modal-title" class="text-base font-bold text-slate-900">Nuevo Producto</h3>
-                <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <button type="button" onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -764,7 +888,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Producto</label>
-                        <input type="text" id="prod-name" required placeholder="Ej. Gaseosa 1.5L, Galletas..." 
+                        <input type="text" id="prod-name" required placeholder="Ej. Gaseosa 1.5L, Galletas..."
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500">
                     </div>
                     <div>
@@ -781,12 +905,12 @@
                         </span>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Precio Unidad (S/)</label>
-                            <input type="number" id="prod-price-unit" step="0.01" min="0" required placeholder="0.00" 
+                            <input type="number" id="prod-price-unit" step="0.01" min="0" required placeholder="0.00"
                                 class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cantidad Disponible</label>
-                            <input type="number" id="prod-stock-unit" step="1" min="0" required placeholder="0" 
+                            <input type="number" id="prod-stock-unit" step="1" min="0" required placeholder="0"
                                 class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-500">
                         </div>
                     </div>
@@ -798,12 +922,12 @@
                         </span>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Precio Paquete (S/)</label>
-                            <input type="number" id="prod-price-pack" step="0.01" min="0" required placeholder="0.00" 
+                            <input type="number" id="prod-price-pack" step="0.01" min="0" required placeholder="0.00"
                                 class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cantidad Disponible</label>
-                            <input type="number" id="prod-stock-pack" step="1" min="0" required placeholder="0" 
+                            <input type="number" id="prod-stock-pack" step="1" min="0" required placeholder="0"
                                 class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-800 focus:outline-none focus:border-indigo-500">
                         </div>
                     </div>
@@ -839,7 +963,7 @@
             <h3 id="category-modal-title" class="text-base font-bold text-slate-900 mb-3">Nueva Categoría</h3>
             <form onsubmit="saveCategory(event)" class="space-y-4">
                 <input type="hidden" id="edit-cat-original">
-                <input type="text" id="new-cat-name" required placeholder="Ej. Panadería, Lácteos, Bebidas..." 
+                <input type="text" id="new-cat-name" required placeholder="Ej. Panadería, Lácteos, Bebidas..."
                     class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
                 <div class="flex gap-2">
                     <button type="button" onclick="closeCategoryModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs">Cancelar</button>
@@ -881,12 +1005,12 @@
                 <input type="hidden" id="edit-customer-id">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Cliente</label>
-                    <input type="text" id="cust-modal-name" required placeholder="Ej. Juan Pérez" 
+                    <input type="text" id="cust-modal-name" required placeholder="Ej. Juan Pérez"
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Número Celular (WhatsApp)</label>
-                    <input type="tel" id="cust-modal-phone" placeholder="Ej. 987654321" 
+                    <input type="tel" id="cust-modal-phone" placeholder="Ej. 987654321"
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500">
                 </div>
                 <div class="pt-1 flex gap-2">
@@ -912,6 +1036,29 @@
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="closeDeleteCustomerModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">Cancelar</button>
                 <button type="button" onclick="confirmDeleteCustomer()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-xs">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR ELIMINACIÓN DE PEDIDO -->
+    <div id="delete-order-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Eliminar Pedido</h3>
+                    <p id="delete-order-message" class="text-xs text-slate-500 mt-1"></p>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeDeleteOrderModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmDeleteOrder()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-xs">
+                    Eliminar
+                </button>
             </div>
         </div>
     </div>
@@ -979,6 +1126,33 @@
     </div>
 
     <script>
+        // =====================================================================
+        // RENDERIZADO SEGURO DE ICONOS LUCIDE (BLINDAJE MÓVIL / WEBVIEW / OFFLINE)
+        // =====================================================================
+        function safeCreateIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                // Evita que un fallo en CDN/SVG interrumpa la renderización del catálogo
+            }
+        }
+
+        function safeParseJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed !== null && parsed !== undefined ? parsed : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        // =====================================================================
+        // PARÁMETROS URL Y SESIÓN DE ROLES (PÚBLICO / EMPLEADO / ADMINISTRADOR)
+        // =====================================================================
         const urlParams = new URLSearchParams(window.location.search);
         let firebaseDbUrl = (urlParams.get('db') || localStorage.getItem('hyo_firebase_db_url') || '').replace(/\/+$/, '');
         if (urlParams.get('db')) {
@@ -986,9 +1160,39 @@
         }
         let firebaseApiKey = localStorage.getItem('hyo_firebase_apikey') || '';
 
-        let staffAccounts = JSON.parse(localStorage.getItem('hyo_staff_accounts')) || [];
-        let currentStaffSession = JSON.parse(localStorage.getItem('hyo_staff_session')) || null;
+        let staffAccounts = safeParseJSON('hyo_staff_accounts', []);
+        let currentStaffSession = safeParseJSON('hyo_staff_session', null);
         let staffViewingPublicCatalog = false;
+        let brandTapCount = 0;
+        let brandTapResetTimer = null;
+
+        function hasSecretStaffUrlParam() {
+            return urlParams.get('acceso') === 'equipo' || urlParams.get('admin') === '1';
+        }
+
+        function handleBrandSecretTap() {
+            if (isStaffAuthenticated()) return;
+            brandTapCount += 1;
+            clearTimeout(brandTapResetTimer);
+            if (brandTapCount >= 5) {
+                brandTapCount = 0;
+                triggerHaptic(25);
+                openStaffLoginModal();
+                return;
+            }
+            brandTapResetTimer = setTimeout(() => {
+                brandTapCount = 0;
+            }, 1800);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
+                e.preventDefault();
+                if (!isStaffAuthenticated()) {
+                    openStaffLoginModal();
+                }
+            }
+        });
 
         function isStaffAuthenticated() {
             return Boolean(currentStaffSession && currentStaffSession.email);
@@ -1002,34 +1206,39 @@
             return !isStaffAuthenticated() || staffViewingPublicCatalog || urlParams.get('modo') === 'cliente';
         }
 
+        // =====================================================================
+        // CONFIGURACIÓN PWA NATIVA
+        // =====================================================================
         function setupPWA() {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                <rect width="512" height="512" rx="112" fill="#2563eb"/>
-                <path d="M168 184h176l16 184H152l16-184z" fill="none" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
-                <path d="M208 184v-24a48 48 0 0 1 96 0v24" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
-            </svg>`;
-            const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
-            const appleIconEl = document.getElementById('apple-touch-icon');
-            if (appleIconEl) appleIconEl.href = iconDataUrl;
+            try {
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <rect width="512" height="512" rx="112" fill="#2563eb"/>
+                    <path d="M168 184h176l16 184H152l16-184z" fill="none" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
+                    <path d="M208 184v-24a48 48 0 0 1 96 0v24" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+                </svg>`;
+                const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+                const appleIconEl = document.getElementById('apple-touch-icon');
+                if (appleIconEl) appleIconEl.href = iconDataUrl;
 
-            const manifestObj = {
-                name: 'Ventas Rápidas HYO',
-                short_name: 'Ventas HYO',
-                description: 'Catálogo de productos y punto de venta móvil',
-                start_url: location.href,
-                display: 'standalone',
-                orientation: 'portrait',
-                background_color: '#f8fafc',
-                theme_color: '#2563eb',
-                icons: [
-                    { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                    { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-                ]
-            };
+                const manifestObj = {
+                    name: 'Ventas Rápidas HYO',
+                    short_name: 'Ventas HYO',
+                    description: 'Catálogo de productos y punto de venta móvil',
+                    start_url: location.href,
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#f8fafc',
+                    theme_color: '#2563eb',
+                    icons: [
+                        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
 
-            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-            const manifestEl = document.getElementById('pwa-manifest');
-            if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestEl = document.getElementById('pwa-manifest');
+                if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+            } catch (e) {}
 
             window.addEventListener('online', updateOnlineStatus);
             window.addEventListener('offline', updateOnlineStatus);
@@ -1049,6 +1258,9 @@
             }
         }
 
+        // =====================================================================
+        // AUTENTICACIÓN GOOGLE GMAIL Y GESTIÓN DE ROLES
+        // =====================================================================
         function openStaffLoginModal() {
             const hint = document.getElementById('first-admin-hint');
             if (hint) {
@@ -1057,7 +1269,7 @@
             const modal = document.getElementById('staff-login-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeStaffLoginModal() {
@@ -1067,7 +1279,7 @@
         }
 
         async function loginWithGooglePopup() {
-            if (!firebaseDbUrl || !firebaseApiKey) {
+            if (!firebaseDbUrl || !firebaseApiKey || !window.firebase) {
                 showToast('Ingresa tu correo Gmail en el campo de abajo para entrar');
                 document.getElementById('login-gmail-input')?.focus();
                 return;
@@ -1238,6 +1450,7 @@
             const clientView = document.getElementById('view-client-store');
             const desktopNav = document.getElementById('desktop-admin-nav');
             const mobileNav = document.getElementById('mobile-admin-nav');
+            const rightActions = document.getElementById('header-right-actions');
             const staffControls = document.getElementById('staff-header-controls');
             const roleBadge = document.getElementById('role-badge');
             const subtitle = document.getElementById('header-subtitle');
@@ -1249,55 +1462,23 @@
             });
 
             if (isStaffAuthenticated()) {
+                rightActions?.classList.remove('hidden');
+                rightActions?.classList.add('flex');
                 staffControls?.classList.remove('hidden');
                 staffControls?.classList.add('flex');
                 if (roleBadge) {
+                    roleBadge.classList.remove('hidden');
                     roleBadge.textContent = isAdminRole() ? 'Admin' : 'Empleado';
                     roleBadge.className = isAdminRole()
                         ? 'text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md'
                         : 'text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md';
                 }
             } else {
+                rightActions?.classList.add('hidden');
+                rightActions?.classList.remove('flex');
                 staffControls?.classList.add('hidden');
                 staffControls?.classList.remove('flex');
-                if (roleBadge) {
-                    roleBadge.textContent = 'Catálogo';
-                    roleBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md';
-                }
-            }
-
-            if (isPublicCatalogScreen()) {
-                adminViews.forEach(id => document.getElementById(id)?.classList.add('hidden'));
-                clientView?.classList.remove('hidden');
-                desktopNav?.classList.add('hidden');
-                desktopNav?.classList.remove('md:flex');
-                mobileNav?.classList.add('hidden');
-                document.getElementById('mobile-cart-fab')?.classList.add('hidden');
-                if (subtitle) subtitle.textContent = 'Catálogo en línea y pedidos directos';
-                if (previewLabel) previewLabel.textContent = 'Volver al Panel';
-
-                const preName = urlParams.get('cliente');
-                const prePhone = urlParams.get('cel');
-                if (preName) document.getElementById('client-order-name').value = preName;
-                if (prePhone) document.getElementById('client-order-phone').value = prePhone;
-
-                renderClientCategories();
-                renderClientProducts();
-                renderClientCart();
-                renderClientHistory();
-
-                const wantsStaffAccess = urlParams.get('acceso') === 'equipo' || window.location.hash === '#equipo';
-                if (wantsStaffAccess && !isStaffAuthenticated()) {
-                    openStaffLoginModal();
-                }
-            } else {
-                loginBtn?.classList.remove('hidden');
-                staffControls?.classList.add('hidden');
-                staffControls?.classList.remove('flex');
-                if (roleBadge) {
-                    roleBadge.textContent = 'Catálogo';
-                    roleBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md';
-                }
+                roleBadge?.classList.add('hidden');
             }
 
             if (isPublicCatalogScreen()) {
@@ -1330,17 +1511,20 @@
                 if (previewLabel) previewLabel.textContent = 'Ver Catálogo';
                 switchTab('orders');
             }
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
+        // =====================================================================
+        // DATOS Y ESTADO GLOBAL
+        // =====================================================================
         const AVAILABLE_UNITS = [
             { value: 'unid', label: 'Unidad' },
             { value: 'paq', label: 'Paquete' }
         ];
 
-        let categories = JSON.parse(localStorage.getItem('hyo_categories')) || [
+        let categories = safeParseJSON('hyo_categories', [
             'Abarrotes', 'Bebidas', 'Frescos', 'Comidas', 'Otros'
-        ];
+        ]);
 
         const defaultProducts = [
             { id: 1, name: 'Arroz Extra Costeño', category: 'Abarrotes', unitPrice: 4.50, unitStock: 40, packPrice: 42.00, packStock: 8 },
@@ -1355,6 +1539,45 @@
             { id: 10, name: 'Huevos Pardos', category: 'Frescos', unitPrice: 0.70, unitStock: 120, packPrice: 18.50, packStock: 14 }
         ];
 
+        const sampleOrders = [
+            {
+                id: 'jua-044-01',
+                date: '12/12/2026 01:45',
+                customer: 'Juan Pérez (Catálogo)',
+                customerPhone: '987654044',
+                orderType: 'Catálogo Web',
+                paymentMethod: 'Yape',
+                status: 'Pendiente',
+                items: [
+                    { uid: 101, productId: 4, name: 'Inca Kola 1.5L', category: 'Bebidas', price: 7.50, unit: 'unid', quantity: 2 },
+                    { uid: 102, productId: 6, name: 'Galletas Soda Field', category: 'Abarrotes', price: 6.50, unit: 'paq', quantity: 1 }
+                ],
+                total: 21.50,
+                paid: 0,
+                change: 0
+            },
+            {
+                id: 'mar-912-01',
+                date: '12/12/2026 01:10',
+                customer: 'María Quispe',
+                customerPhone: '954321912',
+                orderType: 'Local',
+                paymentMethod: 'Efectivo',
+                status: 'Pagado',
+                items: [
+                    { uid: 103, productId: 8, name: 'Menú Ejecutivo del Día', category: 'Comidas', price: 12.00, unit: 'unid', quantity: 2 }
+                ],
+                total: 24.00,
+                paid: 30.00,
+                change: 6.00
+            }
+        ];
+
+        const sampleCustomers = [
+            { id: 1, name: 'Juan Pérez', phone: '987654044', createdAt: '12/12/2026', lastPurchase: '12/12/2026 01:45', orderIds: ['jua-044-01'] },
+            { id: 2, name: 'María Quispe', phone: '954321912', createdAt: '12/12/2026', lastPurchase: '12/12/2026 01:10', orderIds: ['mar-912-01'] }
+        ];
+
         function normalizeProduct(p) {
             return {
                 ...p,
@@ -1365,17 +1588,17 @@
             };
         }
 
-        let storedProducts = JSON.parse(localStorage.getItem('hyo_products'));
-        let products = (storedProducts && storedProducts.length > 0 ? storedProducts : defaultProducts).map(normalizeProduct);
+        let storedProducts = safeParseJSON('hyo_products', null);
+        let products = (Array.isArray(storedProducts) && storedProducts.length > 0 ? storedProducts : defaultProducts).map(normalizeProduct);
 
         let drafts = [
             { id: 1, label: 'Orden #1', customer: '', customerPhone: '', orderType: 'Local', paymentMethod: 'Efectivo', items: [] }
         ];
         let activeDraftId = 1;
-        let orders = JSON.parse(localStorage.getItem('hyo_orders')) || [];
-        let clientSavedOrders = JSON.parse(localStorage.getItem('hyo_client_orders')) || [];
-        let customers = JSON.parse(localStorage.getItem('hyo_customers')) || [];
-        let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '';
+        let orders = safeParseJSON('hyo_orders', sampleOrders);
+        let clientSavedOrders = safeParseJSON('hyo_client_orders', [sampleOrders[0]]);
+        let customers = safeParseJSON('hyo_customers', sampleCustomers);
+        let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '987654321';
         let cloudPollTimer = null;
 
         let selectedCategory = 'Todos';
@@ -1385,6 +1608,274 @@
         let currentProductImage = '';
         let categoryToDelete = null;
         let customerToDeleteId = null;
+        let orderToDeleteId = null;
+        let deleteOrderTargetScope = 'staff';
+
+        // =====================================================================
+        // REGISTRO DE VENTAS DIARIAS (REINICIO AUTOMÁTICO) Y SEMANALES
+        // =====================================================================
+        function getLocalDateKey(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDisplayDateFromKey(dateKey) {
+            if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey || '-';
+            const [y, m, d] = dateKey.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function getCurrentWeekBounds(dateObj = new Date()) {
+            const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+            const day = d.getDay(); // 0=Dom ... 6=Sáb
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(d);
+            monday.setDate(d.getDate() + diffToMonday);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            return {
+                startKey: getLocalDateKey(monday),
+                endKey: getLocalDateKey(sunday),
+                label: `Semana ${String(monday.getDate()).padStart(2, '0')}/${String(monday.getMonth() + 1).padStart(2, '0')} - ${String(sunday.getDate()).padStart(2, '0')}/${String(sunday.getMonth() + 1).padStart(2, '0')}/${sunday.getFullYear()}`
+            };
+        }
+
+        let dailyTrackerState = safeParseJSON('hyo_daily_tracker', {
+            dateKey: getLocalDateKey(),
+            earnedAmount: 0,
+            paidOrdersCount: 0,
+            lastResetAt: new Date().toISOString()
+        });
+        let dailyEarningsHistory = safeParseJSON('hyo_daily_history', []);
+        let weeklyEarningsRecords = safeParseJSON('hyo_weekly_earnings', []);
+
+        function archiveDailyRecordIfNeeded(prevState) {
+            if (!prevState || !prevState.dateKey) return;
+            const amount = Number(prevState.earnedAmount || 0);
+            const count = Number(prevState.paidOrdersCount || 0);
+            if (amount <= 0 && count <= 0) return;
+
+            const existingIdx = dailyEarningsHistory.findIndex(d => d.dateKey === prevState.dateKey);
+            const record = {
+                dateKey: prevState.dateKey,
+                earnedAmount: amount,
+                paidOrdersCount: count,
+                archivedAt: new Date().toISOString()
+            };
+            if (existingIdx !== -1) {
+                dailyEarningsHistory[existingIdx] = record;
+            } else {
+                dailyEarningsHistory.unshift(record);
+            }
+            dailyEarningsHistory = dailyEarningsHistory.slice(0, 60);
+            localStorage.setItem('hyo_daily_history', JSON.stringify(dailyEarningsHistory));
+        }
+
+        function ensureDailyTrackerCurrentDay(notifyOnReset = false) {
+            const todayKey = getLocalDateKey();
+            if (!dailyTrackerState || dailyTrackerState.dateKey !== todayKey) {
+                if (dailyTrackerState && dailyTrackerState.dateKey) {
+                    archiveDailyRecordIfNeeded(dailyTrackerState);
+                }
+                dailyTrackerState = {
+                    dateKey: todayKey,
+                    earnedAmount: 0,
+                    paidOrdersCount: 0,
+                    lastResetAt: new Date().toISOString()
+                };
+                localStorage.setItem('hyo_daily_tracker', JSON.stringify(dailyTrackerState));
+                if (notifyOnReset) {
+                    showToast(`Nuevo día (${formatDisplayDateFromKey(todayKey)}): contador diario reiniciado a S/ 0.00`);
+                }
+            }
+        }
+
+        function adjustDailyEarnings(deltaAmount, deltaCount = 0) {
+            ensureDailyTrackerCurrentDay(false);
+            dailyTrackerState.earnedAmount = Math.max(0, Number((Number(dailyTrackerState.earnedAmount || 0) + Number(deltaAmount || 0)).toFixed(2)));
+            dailyTrackerState.paidOrdersCount = Math.max(0, Number(dailyTrackerState.paidOrdersCount || 0) + Number(deltaCount || 0));
+            localStorage.setItem('hyo_daily_tracker', JSON.stringify(dailyTrackerState));
+        }
+
+        function getCurrentWeekAccumulatedAmount() {
+            ensureDailyTrackerCurrentDay(false);
+            const bounds = getCurrentWeekBounds();
+            const archivedThisWeek = dailyEarningsHistory
+                .filter(d => d.dateKey >= bounds.startKey && d.dateKey <= bounds.endKey && d.dateKey !== dailyTrackerState.dateKey)
+                .reduce((sum, d) => sum + Number(d.earnedAmount || 0), 0);
+            return Number((archivedThisWeek + Number(dailyTrackerState.earnedAmount || 0)).toFixed(2));
+        }
+
+        function loadCurrentWeekAmountIntoForm() {
+            const bounds = getCurrentWeekBounds();
+            const labelInput = document.getElementById('weekly-label-input');
+            const amountInput = document.getElementById('weekly-amount-input');
+            if (labelInput && !labelInput.value.trim()) {
+                labelInput.value = bounds.label;
+            }
+            if (amountInput) {
+                amountInput.value = getCurrentWeekAccumulatedAmount().toFixed(2);
+            }
+        }
+
+        function consolidateTodayToWeek() {
+            if (!isAdminRole()) return;
+            ensureDailyTrackerCurrentDay(false);
+            const todayEarned = Number(dailyTrackerState.earnedAmount || 0);
+            if (todayEarned <= 0) {
+                showToast('El monto ganado hoy es S/ 0.00');
+                return;
+            }
+            const bounds = getCurrentWeekBounds();
+            const existing = weeklyEarningsRecords.find(w => w.weekStartKey === bounds.startKey);
+            if (existing) {
+                existing.amount = Number((Number(existing.amount || 0) + todayEarned).toFixed(2));
+                existing.updatedAt = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            } else {
+                weeklyEarningsRecords.unshift({
+                    id: Date.now(),
+                    weekStartKey: bounds.startKey,
+                    weekLabel: bounds.label,
+                    amount: todayEarned,
+                    note: `Consolidado automático (${formatDisplayDateFromKey(dailyTrackerState.dateKey)})`,
+                    recordedBy: currentStaffSession?.name || 'Admin',
+                    createdAt: new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                });
+            }
+            saveToStorage();
+            renderTeamEarningsTracker();
+            showToast(`S/ ${todayEarned.toFixed(2)} sumados a ${bounds.label}`);
+        }
+
+        function resetDailyEarningsManual() {
+            if (!isAdminRole()) return;
+            ensureDailyTrackerCurrentDay(false);
+            archiveDailyRecordIfNeeded(dailyTrackerState);
+            dailyTrackerState = {
+                dateKey: getLocalDateKey(),
+                earnedAmount: 0,
+                paidOrdersCount: 0,
+                lastResetAt: new Date().toISOString()
+            };
+            saveToStorage();
+            renderTeamEarningsTracker();
+            showToast('Monto ganado hoy reiniciado a S/ 0.00');
+        }
+
+        function saveWeeklyEarningsRecord(e) {
+            e.preventDefault();
+            if (!isAdminRole()) return;
+            const weekLabel = document.getElementById('weekly-label-input').value.trim();
+            const amount = parseFloat(document.getElementById('weekly-amount-input').value);
+            const note = document.getElementById('weekly-note-input').value.trim();
+
+            if (!weekLabel || isNaN(amount) || amount < 0) {
+                showToast('Ingresa la semana y un monto válido');
+                return;
+            }
+
+            const bounds = getCurrentWeekBounds();
+            weeklyEarningsRecords.unshift({
+                id: Date.now(),
+                weekStartKey: bounds.startKey,
+                weekLabel,
+                amount: Number(amount.toFixed(2)),
+                note: note || 'Registro semanal',
+                recordedBy: currentStaffSession?.name || 'Admin',
+                createdAt: new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+            });
+
+            document.getElementById('weekly-amount-input').value = '';
+            document.getElementById('weekly-note-input').value = '';
+            saveToStorage();
+            renderTeamEarningsTracker();
+            showToast(`Registro semanal "${weekLabel}" guardado`);
+        }
+
+        function deleteWeeklyEarningsRecord(id) {
+            if (!isAdminRole()) return;
+            weeklyEarningsRecords = weeklyEarningsRecords.filter(w => w.id !== id);
+            saveToStorage();
+            renderTeamEarningsTracker();
+            showToast('Registro semanal eliminado');
+        }
+
+        function renderTeamEarningsTracker() {
+            ensureDailyTrackerCurrentDay(false);
+            const bounds = getCurrentWeekBounds();
+
+            const dateLabel = document.getElementById('daily-date-label');
+            const dailyTotalEl = document.getElementById('daily-earned-total');
+            const dailyCountEl = document.getElementById('daily-earned-count');
+            const weekAccEl = document.getElementById('current-week-accumulated');
+            const weekRangeEl = document.getElementById('current-week-range-label');
+            const grandTotalEl = document.getElementById('weekly-registered-grand-total');
+            const grandCountEl = document.getElementById('weekly-registered-count');
+            const labelInput = document.getElementById('weekly-label-input');
+
+            if (dateLabel) dateLabel.textContent = formatDisplayDateFromKey(dailyTrackerState.dateKey);
+            if (dailyTotalEl) dailyTotalEl.textContent = `S/ ${Number(dailyTrackerState.earnedAmount || 0).toFixed(2)}`;
+            if (dailyCountEl) dailyCountEl.textContent = `${dailyTrackerState.paidOrdersCount || 0} venta(s) cobrada(s) hoy`;
+
+            if (weekAccEl) weekAccEl.textContent = `S/ ${getCurrentWeekAccumulatedAmount().toFixed(2)}`;
+            if (weekRangeEl) weekRangeEl.textContent = bounds.label;
+
+            const weeklyGrandTotal = weeklyEarningsRecords.reduce((s, w) => s + Number(w.amount || 0), 0);
+            if (grandTotalEl) grandTotalEl.textContent = `S/ ${weeklyGrandTotal.toFixed(2)}`;
+            if (grandCountEl) grandCountEl.textContent = `${weeklyEarningsRecords.length} cierre(s) semanal(es)`;
+
+            if (labelInput && !labelInput.value.trim()) {
+                labelInput.value = bounds.label;
+            }
+
+            const tbody = document.getElementById('weekly-earnings-tbody');
+            if (tbody) {
+                if (weeklyEarningsRecords.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="py-6 px-4 text-center text-slate-400">
+                                No hay registros semanales guardados aún.
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = weeklyEarningsRecords.map(w => `
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="py-2.5 px-4 font-bold text-slate-800">${w.weekLabel}</td>
+                            <td class="py-2.5 px-4 text-slate-600">
+                                <span>${w.note || '-'}</span>
+                                <span class="block text-[10px] text-slate-400">Por ${w.recordedBy || 'Admin'} • ${w.createdAt || ''}</span>
+                            </td>
+                            <td class="py-2.5 px-4 text-right font-extrabold text-emerald-600">S/ ${Number(w.amount || 0).toFixed(2)}</td>
+                            <td class="py-2.5 px-4 text-right">
+                                <button type="button" onclick="deleteWeeklyEarningsRecord(${w.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            const archiveContainer = document.getElementById('daily-archive-list');
+            if (archiveContainer) {
+                if (dailyEarningsHistory.length === 0) {
+                    archiveContainer.innerHTML = `<p class="text-[11px] text-slate-400 py-3 text-center">Al cambiar de día, el cierre anterior aparecerá aquí automáticamente.</p>`;
+                } else {
+                    archiveContainer.innerHTML = dailyEarningsHistory.map(d => `
+                        <div class="flex items-center justify-between bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5">
+                            <div>
+                                <span class="font-bold text-slate-700">${formatDisplayDateFromKey(d.dateKey)}</span>
+                                <span class="text-[10px] text-slate-400 block">${d.paidOrdersCount || 0} ventas</span>
+                            </div>
+                            <span class="font-extrabold text-slate-900">S/ ${Number(d.earnedAmount || 0).toFixed(2)}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
 
         function getActiveDraft() {
             return drafts.find(d => d.id === activeDraftId) || drafts[0];
@@ -1397,11 +1888,17 @@
             localStorage.setItem('hyo_client_orders', JSON.stringify(clientSavedOrders));
             localStorage.setItem('hyo_customers', JSON.stringify(customers));
             localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+            localStorage.setItem('hyo_daily_tracker', JSON.stringify(dailyTrackerState));
+            localStorage.setItem('hyo_daily_history', JSON.stringify(dailyEarningsHistory));
+            localStorage.setItem('hyo_weekly_earnings', JSON.stringify(weeklyEarningsRecords));
             if (firebaseDbUrl && isStaffAuthenticated()) {
                 syncAllToCloud(false);
             }
         }
 
+        // =====================================================================
+        // SINCRONIZACIÓN EN LA NUBE (FIREBASE REALTIME DATABASE REST)
+        // =====================================================================
         function updateCloudStatusUI() {
             const badge = document.getElementById('cloud-sync-badge');
             const label = document.getElementById('cloud-status-label');
@@ -1452,13 +1949,17 @@
                 if (notify) showToast('Primero pega tu URL de Firebase');
                 return;
             }
+            ensureDailyTrackerCurrentDay(false);
             try {
                 const payload = {
                     updatedAt: Date.now(),
                     categories,
                     products,
                     storeWhatsApp,
-                    staffAccounts
+                    staffAccounts,
+                    dailyTrackerState,
+                    dailyEarningsHistory,
+                    weeklyEarningsRecords
                 };
                 const res = await fetch(`${firebaseDbUrl}/ventas_hyo_catalog.json`, {
                     method: 'PUT',
@@ -1467,7 +1968,7 @@
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 updateCloudStatusUI();
-                if (notify) showToast('Catálogo y roles sincronizados en la nube');
+                if (notify) showToast('Catálogo, roles y registros sincronizados en la nube');
             } catch (err) {
                 if (notify) showToast('Error al sincronizar con Firebase (revisa las reglas)');
             }
@@ -1497,12 +1998,26 @@
                     staffAccounts = data.staffAccounts;
                     localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
                 }
+                if (data.dailyTrackerState && typeof data.dailyTrackerState === 'object') {
+                    dailyTrackerState = data.dailyTrackerState;
+                    localStorage.setItem('hyo_daily_tracker', JSON.stringify(dailyTrackerState));
+                }
+                if (Array.isArray(data.dailyEarningsHistory)) {
+                    dailyEarningsHistory = data.dailyEarningsHistory;
+                    localStorage.setItem('hyo_daily_history', JSON.stringify(dailyEarningsHistory));
+                }
+                if (Array.isArray(data.weeklyEarningsRecords)) {
+                    weeklyEarningsRecords = data.weeklyEarningsRecords;
+                    localStorage.setItem('hyo_weekly_earnings', JSON.stringify(weeklyEarningsRecords));
+                }
+                ensureDailyTrackerCurrentDay(false);
 
                 renderCategories();
                 renderProducts();
                 renderCatalogTable();
                 renderClientCategories();
                 renderClientProducts();
+                renderTeamEarningsTracker();
             } catch (e) {}
         }
 
@@ -1571,11 +2086,16 @@
             if (isStaffAuthenticated()) {
                 pullIncomingOrdersFromCloud(false);
                 cloudPollTimer = setInterval(() => {
-                    pullIncomingOrdersFromCloud(false);
+                    if (!document.hidden) {
+                        pullIncomingOrdersFromCloud(false);
+                    }
                 }, 5000);
             }
         }
 
+        // =====================================================================
+        // CÓDIGO PERSONALIZADO DE PEDIDO: #jua-044-01
+        // =====================================================================
         function generateCustomOrderId(customerName, customerPhone) {
             const cleanBaseName = (customerName || '').replace(/\(Catálogo\)/gi, '').trim();
             const firstWord = (cleanBaseName.split(/\s+/)[0] || 'cli')
@@ -1607,6 +2127,9 @@
             return `${prefix}${nextSeq}`;
         }
 
+        // =====================================================================
+        // ENLACES PARA COMPARTIR EL CATÁLOGO PÚBLICO
+        // =====================================================================
         function getCatalogShareUrl(customerName = '', customerPhone = '') {
             const url = new URL(window.location.href.split('?')[0]);
             if (firebaseDbUrl) url.searchParams.set('db', firebaseDbUrl);
@@ -1625,11 +2148,14 @@
 
         function copyCatalogLink() {
             const link = getCatalogShareUrl();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(link).catch(() => {});
+            }
             const textarea = document.createElement('textarea');
             textarea.value = link;
             document.body.appendChild(textarea);
             textarea.select();
-            document.execCommand('copy');
+            try { document.execCommand('copy'); } catch (e) {}
             document.body.removeChild(textarea);
             showToast('Enlace del catálogo copiado');
         }
@@ -1643,7 +2169,7 @@
                     return;
                 } catch (e) {}
             }
-            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }
 
         function shareCatalogToCustomerWhatsApp(customerId) {
@@ -1656,9 +2182,12 @@
             const waUrl = waPhone
                 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`
                 : `https://wa.me/?text=${encodeURIComponent(message)}`;
-            window.open(waUrl, '_blank');
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
 
+        // =====================================================================
+        // CATÁLOGO PÚBLICO PARA CLIENTES (SOLO NOMBRE Y CELULAR)
+        // =====================================================================
         function renderClientCategories() {
             const allCats = ['Todos', ...categories];
             const container = document.getElementById('client-category-filters');
@@ -1668,10 +2197,10 @@
                 const isActive = cat === clientSelectedCategory;
                 const count = cat === 'Todos' ? products.length : products.filter(p => p.category === cat).length;
                 return `
-                    <button type="button" onclick="selectClientCategory('${cat}')" 
+                    <button type="button" onclick="selectClientCategory('${cat.replace(/'/g, "\\'")}')"
                         class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                            isActive 
-                            ? 'bg-blue-600 text-white shadow-2xs' 
+                            isActive
+                            ? 'bg-blue-600 text-white shadow-2xs'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
                         }">
                         <span>${cat}</span>
@@ -1713,7 +2242,7 @@
                 <div class="group bg-white border ${inCartCount > 0 ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-slate-200/90 hover:border-blue-400'} rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div>
                         <div class="relative w-full h-32 sm:h-36 bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center p-2">
-                            ${prod.image 
+                            ${prod.image
                                 ? `<img src="${prod.image}" alt="${prod.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">`
                                 : `<div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center text-blue-600/80">
                                        <i data-lucide="package" class="w-6 h-6"></i>
@@ -1737,7 +2266,7 @@
                     </div>
 
                     <div class="px-2.5 pb-2.5 space-y-1.5">
-                        <button type="button" onclick="addToClientCart(${prod.id}, 'unid')" 
+                        <button type="button" onclick="addToClientCart(${prod.id}, 'unid')"
                             class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-600 border border-slate-200/80 hover:border-blue-600 transition-all group/btn active:scale-[0.98]">
                             <div class="text-left">
                                 <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Unidad</span>
@@ -1745,13 +2274,11 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.unitPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-blue-100 group-hover/btn:bg-white/20 text-blue-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
+                                <span class="w-5 h-5 rounded-lg bg-blue-100 group-hover/btn:bg-white/20 text-blue-600 group-hover/btn:text-white flex items-center justify-center font-bold text-xs">+</span>
                             </div>
                         </button>
 
-                        <button type="button" onclick="addToClientCart(${prod.id}, 'paq')" 
+                        <button type="button" onclick="addToClientCart(${prod.id}, 'paq')"
                             class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-600 border border-slate-200/80 hover:border-indigo-600 transition-all group/btn active:scale-[0.98]">
                             <div class="text-left">
                                 <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Paquete</span>
@@ -1759,16 +2286,14 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.packPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-indigo-100 group-hover/btn:bg-white/20 text-indigo-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
+                                <span class="w-5 h-5 rounded-lg bg-indigo-100 group-hover/btn:bg-white/20 text-indigo-600 group-hover/btn:text-white flex items-center justify-center font-bold text-xs">+</span>
                             </div>
                         </button>
                     </div>
                 </div>
             `}).join('');
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function addToClientCart(productId, unit = 'unid') {
@@ -1839,7 +2364,7 @@
                 submitBtn.disabled = true;
                 waBtn.disabled = true;
                 fab?.classList.add('hidden');
-                lucide.createIcons();
+                safeCreateIcons();
                 return;
             }
 
@@ -1874,7 +2399,7 @@
                 document.getElementById('client-fab-count').textContent = clientCart.length;
                 document.getElementById('client-fab-total').textContent = `S/ ${total.toFixed(2)}`;
             }
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function buildClientOrderObject() {
@@ -1897,7 +2422,7 @@
 
             const total = clientCart.reduce((s, i) => s + (i.price * i.quantity), 0);
             const now = new Date();
-            const dateStr = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + 
+            const dateStr = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
                             now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
             return {
@@ -1919,6 +2444,11 @@
             clientSavedOrders.unshift(order);
             localStorage.setItem('hyo_client_orders', JSON.stringify(clientSavedOrders));
             renderClientHistory();
+        }
+
+        function openReceiptById(orderId) {
+            const found = orders.find(o => o.id === orderId) || clientSavedOrders.find(o => o.id === orderId);
+            if (found) showReceipt(found);
         }
 
         function renderClientHistory() {
@@ -1955,10 +2485,15 @@
                         ${o.items.map(i => `${i.quantity} ${i.unit} ${i.name}`).join(', ')}
                     </p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-                        <span class="text-[10px] font-semibold text-amber-600">${o.status}</span>
-                        <button type="button" onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="text-[11px] font-bold text-blue-600 hover:underline">
-                            Ver Comprobante
-                        </button>
+                        <span class="text-[10px] font-semibold ${o.status === 'Pagado' ? 'text-emerald-600' : 'text-amber-600'}">${o.status}</span>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="openReceiptById('${o.id}')" class="text-[11px] font-bold text-blue-600 hover:underline">
+                                Ver Comprobante
+                            </button>
+                            <button type="button" onclick="openDeleteOrderModal('${o.id}', 'client')" class="text-[11px] font-semibold text-rose-600 hover:underline">
+                                Eliminar
+                            </button>
+                        </div>
                     </div>
                 </div>
             `).join('');
@@ -2019,11 +2554,15 @@
             const waUrl = waTarget
                 ? `https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`
                 : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(waUrl, '_blank');
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
 
+        // =====================================================================
+        // INICIALIZACIÓN Y NAVEGACIÓN DE EQUIPO (ADMIN / EMPLEADO)
+        // =====================================================================
         document.addEventListener('DOMContentLoaded', () => {
             setupPWA();
+            ensureDailyTrackerCurrentDay(false);
             updateCloudStatusUI();
             startCloudPolling();
             renderCategories();
@@ -2035,8 +2574,22 @@
             renderCustomers();
             renderCashier();
             renderStaffAccounts();
+            renderTeamEarningsTracker();
             applyRolePermissionsAndView();
-            lucide.createIcons();
+
+            if (!isStaffAuthenticated() && hasSecretStaffUrlParam()) {
+                openStaffLoginModal();
+            }
+
+            setInterval(() => {
+                const prevKey = dailyTrackerState.dateKey;
+                ensureDailyTrackerCurrentDay(true);
+                if (dailyTrackerState.dateKey !== prevKey) {
+                    renderTeamEarningsTracker();
+                }
+            }, 60000);
+
+            safeCreateIcons();
         });
 
         function switchTab(tab) {
@@ -2075,8 +2628,11 @@
             if (tab === 'catalog') renderCatalogTable();
             if (tab === 'customers') renderCustomers();
             if (tab === 'cashier') renderCashier();
-            if (tab === 'team') renderStaffAccounts();
-            lucide.createIcons();
+            if (tab === 'team') {
+                renderStaffAccounts();
+                renderTeamEarningsTracker();
+            }
+            safeCreateIcons();
         }
 
         function openAppGuideModal() {
@@ -2088,7 +2644,7 @@
             const modal = document.getElementById('app-guide-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeAppGuideModal() {
@@ -2115,10 +2671,10 @@
                 const count = cat === 'Todos' ? products.length : products.filter(p => p.category === cat).length;
 
                 return `
-                    <button onclick="selectCategory('${cat}')" 
+                    <button type="button" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
                         class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                            isActive 
-                            ? 'bg-blue-600 text-white shadow-2xs' 
+                            isActive
+                            ? 'bg-blue-600 text-white shadow-2xs'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
                         }">
                         <span>${cat}</span>
@@ -2164,7 +2720,7 @@
                 <div class="group bg-white border ${totalInCart > 0 ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-slate-200/90 hover:border-blue-400'} rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div>
                         <div class="relative w-full h-32 sm:h-36 bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center p-2">
-                            ${prod.image 
+                            ${prod.image
                                 ? `<img src="${prod.image}" alt="${prod.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">`
                                 : `<div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center text-blue-600/80">
                                        <i data-lucide="package" class="w-6 h-6"></i>
@@ -2188,7 +2744,7 @@
                     </div>
 
                     <div class="px-2.5 pb-2.5 space-y-1.5">
-                        <button type="button" onclick="addToCart(${prod.id}, 'unid')" 
+                        <button type="button" onclick="addToCart(${prod.id}, 'unid')"
                             class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-600 border border-slate-200/80 hover:border-blue-600 transition-all group/btn active:scale-[0.98]">
                             <div class="text-left">
                                 <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Unidad</span>
@@ -2196,13 +2752,11 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.unitPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-blue-100 group-hover/btn:bg-white/20 text-blue-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
+                                <span class="w-5 h-5 rounded-lg bg-blue-100 group-hover/btn:bg-white/20 text-blue-600 group-hover/btn:text-white flex items-center justify-center font-bold text-xs">+</span>
                             </div>
                         </button>
 
-                        <button type="button" onclick="addToCart(${prod.id}, 'paq')" 
+                        <button type="button" onclick="addToCart(${prod.id}, 'paq')"
                             class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-600 border border-slate-200/80 hover:border-indigo-600 transition-all group/btn active:scale-[0.98]">
                             <div class="text-left">
                                 <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Paquete</span>
@@ -2210,16 +2764,14 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.packPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-indigo-100 group-hover/btn:bg-white/20 text-indigo-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
+                                <span class="w-5 h-5 rounded-lg bg-indigo-100 group-hover/btn:bg-white/20 text-indigo-600 group-hover/btn:text-white flex items-center justify-center font-bold text-xs">+</span>
                             </div>
                         </button>
                     </div>
                 </div>
             `}).join('');
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function renderDraftTabs() {
@@ -2228,10 +2780,10 @@
             container.innerHTML = drafts.map(d => {
                 const isActive = d.id === activeDraftId;
                 return `
-                    <button onclick="switchDraft(${d.id})" 
+                    <button type="button" onclick="switchDraft(${d.id})"
                         class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                            isActive 
-                            ? 'bg-blue-600 text-white shadow-2xs' 
+                            isActive
+                            ? 'bg-blue-600 text-white shadow-2xs'
                             : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
                         }">
                         <span>${d.customer ? d.customer : d.label}</span>
@@ -2424,7 +2976,7 @@
                 pendingBtn.disabled = true;
                 if (fab) fab.classList.add('hidden');
                 calculateChange();
-                lucide.createIcons();
+                safeCreateIcons();
                 return;
             }
 
@@ -2436,7 +2988,7 @@
                 const lineTotal = item.price * item.quantity;
                 total += lineTotal;
 
-                const unitOptions = AVAILABLE_UNITS.map(u => 
+                const unitOptions = AVAILABLE_UNITS.map(u =>
                     `<option value="${u.value}" ${item.unit === u.value ? 'selected' : ''}>${u.label}</option>`
                 ).join('');
 
@@ -2452,7 +3004,7 @@
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <span class="font-extrabold text-slate-900 text-xs bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">S/ ${lineTotal.toFixed(2)}</span>
-                                <button onclick="removeCartItem(${item.uid})" title="Quitar producto" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                                <button type="button" onclick="removeCartItem(${item.uid})" title="Quitar producto" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
@@ -2463,7 +3015,7 @@
                                 <label class="block text-[10px] font-semibold text-slate-400 mb-1">Cantidad</label>
                                 <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg h-8 overflow-hidden focus-within:border-blue-500">
                                     <button type="button" onclick="stepQuantity(${item.uid}, -1)" class="w-7 h-full text-slate-500 hover:bg-slate-200 font-bold text-xs transition-colors">-</button>
-                                    <input type="number" step="0.01" min="0.01" value="${item.quantity}" 
+                                    <input type="number" step="0.01" min="0.01" value="${item.quantity}"
                                         onchange="updateCartItem(${item.uid}, 'quantity', this.value)"
                                         class="w-full bg-transparent text-center text-xs font-bold text-slate-800 focus:outline-none">
                                     <button type="button" onclick="stepQuantity(${item.uid}, 1)" class="w-7 h-full text-slate-500 hover:bg-slate-200 font-bold text-xs transition-colors">+</button>
@@ -2472,7 +3024,7 @@
 
                             <div class="col-span-3">
                                 <label class="block text-[10px] font-semibold text-slate-400 mb-1">Unidad</label>
-                                <select onchange="updateCartItem(${item.uid}, 'unit', this.value)" 
+                                <select onchange="updateCartItem(${item.uid}, 'unit', this.value)"
                                     class="w-full h-8 px-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-blue-500">
                                     ${unitOptions}
                                 </select>
@@ -2482,7 +3034,7 @@
                                 <label class="block text-[10px] font-semibold text-blue-600 mb-1 text-right">Precio Unit.</label>
                                 <div class="relative">
                                     <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-blue-400">S/</span>
-                                    <input type="number" step="0.01" min="0" value="${item.price}" 
+                                    <input type="number" step="0.01" min="0" value="${item.price}"
                                         onchange="updateCartItem(${item.uid}, 'price', this.value)"
                                         class="w-full h-8 pl-5 pr-2 bg-blue-50/50 border border-blue-200 rounded-lg text-xs font-bold text-blue-700 text-right focus:outline-none focus:bg-white focus:border-blue-500">
                                 </div>
@@ -2499,7 +3051,7 @@
                 document.getElementById('mobile-fab-total').textContent = `S/ ${total.toFixed(2)}`;
             }
             calculateChange();
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function processOrder(status) {
@@ -2512,7 +3064,7 @@
             const change = draft.paymentMethod === 'Efectivo' && paid > total ? paid - total : 0;
 
             const now = new Date();
-            const dateStr = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + 
+            const dateStr = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
                             now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
             const customerName = draft.customer.trim() || 'Cliente General';
@@ -2539,6 +3091,7 @@
             }
 
             if (status === 'Pagado') {
+                adjustDailyEarnings(total, 1);
                 draft.items.forEach(item => {
                     if (item.productId !== null) {
                         const prod = products.find(p => p.id === item.productId);
@@ -2561,6 +3114,7 @@
             renderOrders();
             renderCustomers();
             renderCashier();
+            renderTeamEarningsTracker();
             showToast(status === 'Pagado' ? `Venta #${newOrder.id} cobrada` : `Pedido #${newOrder.id} guardado`);
         }
 
@@ -2630,7 +3184,7 @@
             const modal = document.getElementById('receipt-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeReceiptModal() {
@@ -2721,27 +3275,34 @@
                                 <span class="text-base font-extrabold text-slate-900">S/ ${o.total.toFixed(2)}</span>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+                                <button type="button" onclick="openReceiptById('${o.id}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
                                     Ticket
                                 </button>
                                 ${isPending ? `
-                                    <button onclick="markOrderAsPaid('${o.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs">
+                                    <button type="button" onclick="markOrderAsPaid('${o.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs">
                                         Cobrar
                                     </button>
                                 ` : ''}
+                                <button type="button" onclick="openDeleteOrderModal('${o.id}', 'staff')" title="Eliminar pedido" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition-colors">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function markOrderAsPaid(orderId) {
             triggerHaptic(30);
             const order = orders.find(o => o.id === orderId);
             if (!order) return;
+            const wasAlreadyPaid = order.status === 'Pagado';
             order.status = 'Pagado';
+            if (!wasAlreadyPaid) {
+                adjustDailyEarnings(order.total, 1);
+            }
 
             order.items.forEach(item => {
                 if (item.productId !== null) {
@@ -2762,7 +3323,88 @@
             renderOrders();
             renderCustomers();
             renderCashier();
+            renderTeamEarningsTracker();
             showToast(`Pedido #${order.id} marcado como cobrado`);
+        }
+
+        // =====================================================================
+        // MODAL Y LÓGICA PARA ELIMINAR PEDIDOS (PANEL EQUIPO E HISTORIAL CLIENTE)
+        // =====================================================================
+        function openDeleteOrderModal(orderId, scope = 'staff') {
+            const list = scope === 'client' ? clientSavedOrders : orders;
+            const target = list.find(o => o.id === orderId);
+            if (!target) return;
+
+            orderToDeleteId = orderId;
+            deleteOrderTargetScope = scope;
+
+            document.getElementById('delete-order-message').textContent = scope === 'client'
+                ? `¿Quitar el pedido #${target.id} (S/ ${target.total.toFixed(2)}) de tu historial?`
+                : `¿Eliminar permanentemente el pedido #${target.id} de "${target.customer}" (S/ ${target.total.toFixed(2)})?`;
+
+            const modal = document.getElementById('delete-order-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeDeleteOrderModal() {
+            orderToDeleteId = null;
+            const modal = document.getElementById('delete-order-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function deleteOrderFromCloud(order) {
+            if (!firebaseDbUrl || !order) return;
+            try {
+                if (order.cloudKey) {
+                    await fetch(`${firebaseDbUrl}/ventas_hyo_orders/${encodeURIComponent(order.cloudKey)}.json`, {
+                        method: 'DELETE'
+                    });
+                }
+            } catch (e) {}
+        }
+
+        async function confirmDeleteOrder() {
+            if (!orderToDeleteId) return;
+            triggerHaptic(25);
+
+            if (deleteOrderTargetScope === 'client') {
+                const deletedId = orderToDeleteId;
+                clientSavedOrders = clientSavedOrders.filter(o => o.id !== deletedId);
+                localStorage.setItem('hyo_client_orders', JSON.stringify(clientSavedOrders));
+                renderClientHistory();
+                closeDeleteOrderModal();
+                showToast(`Pedido #${deletedId} quitado de tu historial`);
+                return;
+            }
+
+            if (!isStaffAuthenticated()) {
+                closeDeleteOrderModal();
+                return;
+            }
+
+            const target = orders.find(o => o.id === orderToDeleteId);
+            if (!target) {
+                closeDeleteOrderModal();
+                return;
+            }
+
+            const deletedId = target.id;
+            if (target.status === 'Pagado' && target.date && target.date.startsWith(formatDisplayDateFromKey(dailyTrackerState.dateKey))) {
+                adjustDailyEarnings(-Number(target.total || 0), -1);
+            }
+            orders = orders.filter(o => o.id !== deletedId);
+            saveToStorage();
+            await deleteOrderFromCloud(target);
+
+            renderOrders();
+            renderCustomers();
+            renderCashier();
+            renderTeamEarningsTracker();
+            closeDeleteOrderModal();
+            showToast(`Pedido #${deletedId} eliminado`);
         }
 
         function renderCustomers() {
@@ -2830,12 +3472,12 @@
                                 </button>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="shareCatalogToCustomerWhatsApp(${c.id})" 
+                                <button type="button" onclick="shareCatalogToCustomerWhatsApp(${c.id})"
                                     class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 font-semibold rounded-xl text-xs transition-colors flex items-center gap-1">
                                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                     <span>Catálogo WA</span>
                                 </button>
-                                <button type="button" onclick="startSaleForCustomer('${c.name.replace(/'/g, "\\'")}', '${(c.phone || '').replace(/'/g, "\\'")}')" 
+                                <button type="button" onclick="startSaleForCustomer('${c.name.replace(/'/g, "\\'")}', '${(c.phone || '').replace(/'/g, "\\'")}')"
                                     class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white font-semibold rounded-xl text-xs transition-colors flex items-center gap-1">
                                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                                     <span>Vender</span>
@@ -2846,7 +3488,7 @@
                 `;
             }).join('');
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function openCustomerModal(customerId = null) {
@@ -2872,7 +3514,7 @@
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeCustomerModal() {
@@ -2923,7 +3565,7 @@
             const modal = document.getElementById('delete-customer-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeDeleteCustomerModal() {
@@ -3025,7 +3667,7 @@
             const modal = document.getElementById('delete-category-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeDeleteCategoryModal() {
@@ -3063,7 +3705,7 @@
                 <tr class="hover:bg-slate-50/80">
                     <td class="py-3 px-4 font-semibold text-slate-800">
                         <div class="flex items-center gap-2.5">
-                            ${p.image 
+                            ${p.image
                                 ? `<img src="${p.image}" alt="${p.name}" class="w-10 h-10 rounded-lg object-contain bg-white p-0.5 border border-slate-200 shrink-0">`
                                 : `<div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center shrink-0"><i data-lucide="package" class="w-4 h-4"></i></div>`
                             }
@@ -3081,13 +3723,13 @@
                     </td>
                     ${isAdminRole() ? `
                         <td class="py-3 px-4 text-right space-x-1">
-                            <button onclick="openProductModal(${p.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Editar</button>
-                            <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg">Eliminar</button>
+                            <button type="button" onclick="openProductModal(${p.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Editar</button>
+                            <button type="button" onclick="deleteProduct(${p.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg">Eliminar</button>
                         </td>
                     ` : ''}
                 </tr>
             `).join('');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function handleProductImageUpload(event) {
@@ -3136,7 +3778,7 @@
                 wrap.classList.add('hidden');
                 label.textContent = 'Tomar foto o elegir galería';
             }
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function clearProductImage() {
@@ -3297,7 +3939,7 @@
 
         function exportBackupJSON() {
             const backup = {
-                version: '3.0',
+                version: '3.2',
                 exportedAt: new Date().toISOString(),
                 categories,
                 products,
@@ -3305,6 +3947,9 @@
                 clientSavedOrders,
                 customers,
                 staffAccounts,
+                dailyTrackerState,
+                dailyEarningsHistory,
+                weeklyEarningsRecords,
                 storeWhatsApp,
                 firebaseDbUrl
             };
@@ -3330,6 +3975,16 @@
                     if (Array.isArray(data.clientSavedOrders)) clientSavedOrders = data.clientSavedOrders;
                     if (Array.isArray(data.customers)) customers = data.customers;
                     if (Array.isArray(data.staffAccounts)) staffAccounts = data.staffAccounts;
+                    if (data.dailyTrackerState && typeof data.dailyTrackerState === 'object') {
+                        dailyTrackerState = data.dailyTrackerState;
+                    }
+                    if (Array.isArray(data.dailyEarningsHistory)) {
+                        dailyEarningsHistory = data.dailyEarningsHistory;
+                    }
+                    if (Array.isArray(data.weeklyEarningsRecords)) {
+                        weeklyEarningsRecords = data.weeklyEarningsRecords;
+                    }
+                    ensureDailyTrackerCurrentDay(false);
                     if (typeof data.storeWhatsApp === 'string') {
                         storeWhatsApp = data.storeWhatsApp;
                         localStorage.setItem('hyo_store_whatsapp', storeWhatsApp);
@@ -3347,6 +4002,7 @@
                     renderCustomers();
                     renderCashier();
                     renderStaffAccounts();
+                    renderTeamEarningsTracker();
                     closeAppGuideModal();
                     showToast('Datos restaurados correctamente');
                 } catch (err) {
