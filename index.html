@@ -1,29 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Ventas Rápidas HYO - Catálogo y Punto de Venta</title>
-    
-    <!-- Configuración PWA / App Móvil Instalable -->
-    <meta name="theme-color" content="#2563eb">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Ventas HYO">
-    <link id="pwa-manifest" rel="manifest" href="">
-    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
-
+    <title>Ventas Rápidas HYO - Vista Previa</title>
     <!-- Tailwind CSS -->
-    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
-    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
-    <script src="[https://unpkg.com/lucide@latest](https://unpkg.com/lucide@latest)"></script>
-    <!-- Firebase App & Auth Compat (para inicio de sesión real con Google Gmail) -->
-    <script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js)"></script>
-    <script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js)"></script>
-
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -33,7 +20,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         body {
@@ -45,276 +32,153 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col pb-20">
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col pb-24">
 
-    <!-- NAVBAR PRINCIPAL (SIN MENÚ SUPERIOR DE NAVEGACIÓN) -->
+    <!-- ENCABEZADO SUPERIOR LIMPIO (SIN MENÚ SUPERIOR DUPLICADO) -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-            <!-- Logo e Identidad -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <!-- Logo azul, título y badges -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                 </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Ventas Rápidas HYO</h1>
-                        <span id="offline-indicator" class="hidden text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md">Offline</span>
-                        <span id="cloud-sync-badge" class="hidden text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md flex items-center gap-1">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Ventas Rápidas HYO</h1>
+                        <span class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md flex items-center gap-1 shrink-0">
                             <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>Nube
                         </span>
-                        <span id="role-badge" class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Catálogo</span>
+                        <span class="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md shrink-0">Admin</span>
                     </div>
-                    <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Catálogo en línea y pedidos directos</p>
+                    <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Panel de gestión de ventas y pedidos</p>
                 </div>
             </div>
 
-            <!-- Acciones Derecha -->
-            <div class="flex items-center gap-1.5">
-                <!-- Botón visible para público general (sin sesión) -->
-                <button type="button" id="btn-staff-login" onclick="openStaffLoginModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                    <i data-lucide="lock" class="w-3.5 h-3.5 text-blue-600"></i>
-                    <span>Acceso Equipo</span>
+            <!-- Botones de acción derecha -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="toggleCatalogPreview()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Ver Catálogo</span>
                 </button>
-
-                <!-- Botones visibles solo para Admin / Empleado logueado -->
-                <div id="staff-header-controls" class="hidden items-center gap-1.5">
-                    <button type="button" id="btn-toggle-public-preview" onclick="toggleStaffPublicView()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                        <i data-lucide="store" class="w-3.5 h-3.5"></i>
-                        <span id="label-toggle-preview" class="hidden sm:inline">Ver Catálogo</span>
-                    </button>
-                    <button type="button" onclick="openAppGuideModal()" class="admin-only-el px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                        <i data-lucide="settings" class="w-3.5 h-3.5 text-blue-600"></i>
-                        <span class="hidden sm:inline">Configurar</span>
-                    </button>
-                    <button type="button" onclick="logoutStaff()" title="Cerrar sesión y volver al catálogo público" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-xs font-semibold flex items-center gap-1 transition-colors">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">Salir</span>
-                    </button>
-                </div>
+                <button type="button" onclick="openConfigModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="settings" class="w-3.5 h-3.5 text-blue-600"></i>
+                    <span class="hidden sm:inline">Configurar</span>
+                </button>
+                <button type="button" onclick="showToast('Sesión de vista previa activa')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-xs font-semibold flex items-center gap-1 transition-colors">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Salir</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- NAVEGACIÓN INFERIOR FIJA (SOLO PERSONAL LOGUEADO) -->
-    <nav id="bottom-admin-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 px-1 py-1.5 shadow-lg">
-        <button onclick="switchTab('pos')" id="m-tab-pos" class="flex flex-col items-center py-1 text-[11px] font-semibold text-blue-600">
-            <i data-lucide="zap" class="w-4 h-4 mb-0.5"></i>
-            <span>Vender</span>
-        </button>
-        <button onclick="switchTab('orders')" id="m-tab-orders" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500 relative">
-            <i data-lucide="clipboard-list" class="w-4 h-4 mb-0.5"></i>
-            <span>Pedidos</span>
-            <span id="m-orders-badge" class="hidden absolute top-0.5 right-3 bg-amber-500 text-white text-[9px] font-bold px-1 rounded-full">0</span>
-        </button>
-        <button onclick="switchTab('catalog')" id="m-tab-catalog" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
-            <i data-lucide="package" class="w-4 h-4 mb-0.5"></i>
-            <span>Productos</span>
-        </button>
-        <button onclick="switchTab('customers')" id="m-tab-customers" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
-            <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
-            <span>Clientes</span>
-        </button>
-        <button onclick="switchTab('team')" id="m-tab-team" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
-            <i data-lucide="shield-check" class="w-4 h-4 mb-0.5"></i>
-            <span>Equipo</span>
-        </button>
-    </nav>
-
-    <!-- CONTENIDO PRINCIPAL CENTRADO -->
+    <!-- CONTENIDO PRINCIPAL -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
 
-        <!-- ================================================================= -->
-        <!-- VISTA PÚBLICA CLIENTE: CATÁLOGO Y PEDIDO SIMPLE (NOMBRE + CELULAR) -->
-        <!-- ================================================================= -->
-        <div id="view-client-store" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- =============================================================== -->
+        <!-- VISTA 1: VENDER / POS                                           -->
+        <!-- =============================================================== -->
+        <div id="view-pos" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Catálogo rápido de productos -->
             <div class="lg:col-span-7 space-y-4">
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900">Catálogo de Productos</h2>
-                            <p class="text-[11px] text-slate-500">Elige tus productos por unidad o paquete y envía tu pedido</p>
-                        </div>
-                        <span id="client-welcome-chip" class="hidden text-[11px] font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full"></span>
-                    </div>
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="client-search-input" oninput="renderClientProducts()" placeholder="Buscar producto en el catálogo..." 
-                            class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500 transition-all">
-                        <button type="button" onclick="document.getElementById('client-search-input').value=''; renderClientProducts();" title="Limpiar"
-                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
+                        <input type="text" id="pos-search" oninput="renderPosProducts()" placeholder="Buscar producto..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500">
                     </div>
-                    <div id="client-category-filters" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+                    <div id="pos-categories" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
                 </div>
-
-                <div id="client-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
             </div>
 
-            <div id="client-cart-panel" class="lg:col-span-5 space-y-4 sticky top-20">
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                    <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="shopping-cart" class="w-4 h-4 text-blue-600"></i>
-                            <span>Mi Pedido (<span id="client-cart-count">0</span>)</span>
-                        </span>
-                        <button type="button" onclick="clearClientCart()" class="text-xs font-semibold text-slate-400 hover:text-rose-600 flex items-center gap-1">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            <span>Vaciar</span>
-                        </button>
-                    </div>
-
-                    <div class="p-3.5 border-b border-slate-100 space-y-2.5">
-                        <p class="text-[11px] font-semibold text-slate-500">Completa tus datos para enviarte el pedido:</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div class="relative">
-                                <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="client-order-name" oninput="renderClientHistory()" placeholder="Tu Nombre *" 
-                                    class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
-                            </div>
-                            <div class="relative">
-                                <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="tel" id="client-order-phone" oninput="renderClientHistory()" placeholder="Tu N° Celular *" 
-                                    class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="client-cart-items" class="p-3.5 space-y-2 max-h-[320px] overflow-y-auto bg-slate-50/30"></div>
-
-                    <div class="p-4 bg-white border-t border-slate-200/80 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-slate-500">Total del pedido</span>
-                            <span id="client-cart-total" class="text-2xl font-extrabold text-slate-900">S/ 0.00</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button type="button" id="client-submit-order-btn" onclick="submitClientOrderToSystem()" disabled
-                                class="py-2.5 px-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all">
-                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                                <span>Enviar Pedido</span>
-                            </button>
-                            <button type="button" id="client-whatsapp-order-btn" onclick="sendClientOrderWhatsApp()" disabled
-                                class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all">
-                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                                <span>Enviar por WhatsApp</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                    <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="history" class="w-4 h-4 text-blue-600"></i>
-                            <span>Mis Pedidos Realizados (<span id="client-history-count">0</span>)</span>
-                        </span>
-                    </div>
-                    <div id="client-orders-history" class="p-3.5 space-y-2 max-h-[260px] overflow-y-auto bg-slate-50/30"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================================================================= -->
-        <!-- VISTA 1: NUEVA VENTA (ADMIN / EMPLEADO)                           -->
-        <!-- ================================================================= -->
-        <div id="view-pos" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-7 space-y-4">
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
-                    <div class="flex items-center gap-2">
-                        <div class="relative flex-1">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="search-input" oninput="renderProducts()" placeholder="Buscar producto..." 
-                                class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-blue-500 transition-all">
-                            <button type="button" onclick="document.getElementById('search-input').value=''; renderProducts();" title="Limpiar búsqueda"
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-                </div>
-
-                <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-            </div>
-
-            <div id="cart-panel" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden sticky top-20">
+            <!-- Panel de Orden Actual -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                <!-- Cabecera Orden #1 + '+' + Papelera -->
                 <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between gap-2">
-                    <div id="active-orders-tabs" class="flex items-center gap-1.5 overflow-x-auto"></div>
+                    <div id="draft-tabs" class="flex items-center gap-1.5 overflow-x-auto"></div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="createNewDraftOrder()" title="Nueva orden paralela" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 text-xs font-semibold flex items-center gap-1 transition-colors">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span class="hidden sm:inline">Orden</span>
+                        <button type="button" onclick="addDraftOrder()" title="Nueva orden"
+                            class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 flex items-center justify-center transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="clearCurrentDraft()" title="Vaciar orden actual" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 transition-colors">
+                        <button type="button" onclick="clearDraftItems()" title="Vaciar orden"
+                            class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 flex items-center justify-center transition-colors">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
 
-                <div class="p-3.5 border-b border-slate-100 space-y-2">
-                    <div class="grid grid-cols-2 gap-2">
+                <!-- Cliente o Mesa, N° Celular (Opcional), Local -->
+                <div class="p-3.5 border-b border-slate-100 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-2.5">
                         <div class="relative">
-                            <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="customer-name" list="customers-datalist" oninput="handleCustomerNameInput(this.value)" placeholder="Cliente o Mesa" 
-                                class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
-                            <datalist id="customers-datalist"></datalist>
+                            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="draft-customer" oninput="updateDraftMeta()" placeholder="Cliente o Mesa"
+                                class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                         </div>
                         <div class="relative">
-                            <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="tel" id="customer-phone" oninput="updateDraftField('customerPhone', this.value)" placeholder="N° Celular (Opcional)" 
-                                class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
+                            <i data-lucide="phone" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="tel" id="draft-phone" oninput="updateDraftMeta()" placeholder="N° Celular (Opcional"
+                                class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                         </div>
                     </div>
-                    <select id="order-type" onchange="updateDraftField('orderType', this.value)" class="w-full py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500">
+                    <select id="draft-type" onchange="updateDraftMeta()"
+                        class="w-full py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-full text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500">
                         <option value="Local">Local</option>
                         <option value="Para llevar">Para llevar</option>
                         <option value="Delivery">Delivery</option>
                     </select>
                 </div>
 
-                <div class="px-4 py-2 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
-                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5 text-blue-600"></i>
-                        <span>Detalle (<span id="selected-items-count">0</span>)</span>
+                <!-- DETALLE (0) -->
+                <div class="px-4 py-2.5 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wide text-blue-700 flex items-center gap-2">
+                        <i data-lucide="shopping-cart" class="w-4 h-4 text-blue-600"></i>
+                        <span>DETALLE (<span id="draft-detail-count">0</span>)</span>
                     </span>
                 </div>
 
-                <div id="cart-items" class="p-3.5 space-y-2.5 max-h-[350px] overflow-y-auto bg-slate-50/30"></div>
+                <div id="draft-items-list" class="p-3.5 space-y-2 max-h-64 overflow-y-auto bg-slate-50/30"></div>
 
+                <!-- Método de pago, Calculadora Efectivo y Totales -->
                 <div class="p-4 bg-white border-t border-slate-200/80 space-y-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Método de pago</label>
                         <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" onclick="selectPaymentMethod('Efectivo')" class="pay-method-btn py-1.5 rounded-xl border text-xs font-semibold transition-all bg-blue-600 text-white border-blue-600">Efectivo</button>
-                            <button type="button" onclick="selectPaymentMethod('Yape')" class="pay-method-btn py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-all">Yape</button>
-                            <button type="button" onclick="selectPaymentMethod('Plin')" class="pay-method-btn py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-all">Plin</button>
+                            <button type="button" onclick="setPaymentMethod('Efectivo')" id="pay-Efectivo"
+                                class="py-2 rounded-xl border text-xs font-semibold transition-all bg-blue-600 text-white border-blue-600">Efectivo</button>
+                            <button type="button" onclick="setPaymentMethod('Yape')" id="pay-Yape"
+                                class="py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-all">Yape</button>
+                            <button type="button" onclick="setPaymentMethod('Plin')" id="pay-Plin"
+                                class="py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-all">Plin</button>
                         </div>
                     </div>
 
-                    <div id="cash-calculator" class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 text-xs">
+                    <div id="cash-box" class="flex items-center justify-between bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200/70 text-xs">
                         <div class="flex items-center gap-2">
                             <span class="text-slate-500 font-medium">Paga con S/</span>
-                            <input type="number" id="amount-paid" step="0.10" min="0" oninput="calculateChange()" placeholder="0.00" 
+                            <input type="number" id="amount-paid" step="0.10" min="0" oninput="calcChange()" placeholder="0.00"
                                 class="w-20 px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-500">
                         </div>
                         <div>
                             <span class="text-slate-500 mr-1">Vuelto:</span>
-                            <span id="change-amount" class="font-bold text-emerald-600">S/ 0.00</span>
+                            <span id="change-display" class="font-bold text-emerald-600">S/ 0.00</span>
                         </div>
                     </div>
 
                     <div class="pt-1 flex items-center justify-between gap-2">
                         <div>
                             <span class="text-[11px] font-medium text-slate-500 block">Total a cobrar</span>
-                            <span id="cart-total" class="text-2xl font-extrabold text-slate-900">S/ 0.00</span>
+                            <span id="draft-total" class="text-2xl font-extrabold text-slate-900">S/ 0.00</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="processOrder('Pendiente')" id="save-pending-btn" disabled 
+                            <button type="button" id="btn-save-pending" onclick="submitDraft('Pendiente')" disabled
                                 class="py-2.5 px-3.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 disabled:opacity-40 text-amber-800 font-semibold rounded-xl text-xs transition-all">
                                 Pedido
                             </button>
-                            <button onclick="processOrder('Pagado')" id="checkout-btn" disabled
-                                class="py-2.5 px-5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold rounded-xl shadow-xs transition-all flex items-center gap-1.5 text-xs">
+                            <button type="button" id="btn-charge-now" onclick="submitDraft('Pagado')" disabled
+                                class="py-2.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold rounded-xl shadow-xs transition-all flex items-center gap-1.5 text-xs">
                                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                                 <span>Cobrar</span>
                             </button>
@@ -324,39 +188,823 @@
             </div>
         </div>
 
-        <!-- ================================================================= -->
-        <!-- VISTA 2: PEDIDOS RECIBIDOS Y COMPROBANTES                         -->
-        <!-- ================================================================= -->
-        <div id="view-orders" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
+        <!-- =============================================================== -->
+        <!-- VISTA 2: GESTIÓN DE PEDIDOS (ACTIVA POR DEFECTO)                -->
+        <!-- =============================================================== -->
+        <div id="view-orders" class="space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Gestión de Pedidos</h2>
+                    <h2 class="text-lg font-bold text-slate-900">Gestión de Pedidos</h2>
                     <p class="text-xs text-slate-500">Pedidos enviados por clientes desde el catálogo y ventas registradas</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="pullIncomingOrdersFromCloud(true)" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                    <button type="button" onclick="showToast('Pedidos sincronizados con la nube')"
+                        class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         <span>Actualizar Pedidos</span>
                     </button>
-                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-                        <button onclick="filterOrders('Todos')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs">Todos</button>
-                        <button onclick="filterOrders('Pendiente')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pendientes</button>
-                        <button onclick="filterOrders('Pagado')" class="order-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pagados</button>
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-full">
+                        <button type="button" onclick="setOrderFilter('Todos')" data-filter="Todos"
+                            class="order-filter-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-slate-900 shadow-2xs">Todos</button>
+                        <button type="button" onclick="setOrderFilter('Pendiente')" data-filter="Pendiente"
+                            class="order-filter-btn px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600">Pendientes</button>
+                        <button type="button" onclick="setOrderFilter('Pagado')" data-filter="Pagado"
+                            class="order-filter-btn px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600">Pagados</button>
                     </div>
                 </div>
             </div>
 
-            <div id="orders-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- ================================================================= -->
-        <!-- VISTA 3: PRODUCTOS Y CATEGORÍAS                                   -->
-        <!-- ================================================================= -->
-        <div id="view-catalog" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
+        <!-- =============================================================== -->
+        <!-- VISTA 3: PRODUCTOS / CATÁLOGO                                   -->
+        <!-- =============================================================== -->
+        <div id="view-catalog" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Catálogo de Productos y Categorías</h2>
                     <p class="text-xs text-slate-500">Administra tus productos por unidad y paquete</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="shareCatalogLinkNative()" class="px-3.5 py-2 bg-emerald-50
+                    <button type="button" onclick="showToast('Enlace del catálogo copiado')"
+                        class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        <span>Compartir Catálogo</span>
+                    </button>
+                    <button type="button" onclick="openNewProductModal()"
+                        class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Nuevo Producto</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200/80 text-slate-500 font-semibold">
+                                <th class="py-3 px-4">Producto</th>
+                                <th class="py-3 px-4">Categoría</th>
+                                <th class="py-3 px-4">Por Unidad (unid)</th>
+                                <th class="py-3 px-4">Por Paquete (paq)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalog-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- VISTA 4: CLIENTES                                               -->
+        <!-- =============================================================== -->
+        <div id="view-customers" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Directorio de Clientes y Catálogo WhatsApp</h2>
+                    <p class="text-xs text-slate-500">Comparte el enlace del catálogo directamente al WhatsApp de cada cliente</p>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="customer-filter" oninput="renderCustomers()" placeholder="Buscar cliente o celular..."
+                        class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-blue-500">
+                </div>
+            </div>
+            <div id="customers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- VISTA 5: RESUMEN DE CAJA                                        -->
+        <!-- =============================================================== -->
+        <div id="view-cashier" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Resumen de Ventas y Caja</h2>
+                    <p class="text-xs text-slate-500">Control de ingresos por medio de pago</p>
+                </div>
+                <button type="button" onclick="showToast('Reporte CSV generado')"
+                    class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Descargar CSV</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="col-span-2 lg:col-span-1 bg-blue-600 text-white p-4 rounded-2xl shadow-xs">
+                    <p class="text-xs font-medium text-blue-100">Total Ingresos</p>
+                    <p id="sum-total" class="text-2xl font-extrabold mt-1">S/ 0.00</p>
+                    <p id="sum-count" class="text-[11px] text-blue-100 mt-1">0 ventas cobradas</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                    <p class="text-xs font-medium text-slate-500">Efectivo</p>
+                    <p id="sum-efectivo" class="text-xl font-bold text-slate-900 mt-1">S/ 0.00</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                    <p class="text-xs font-medium text-purple-600">Yape</p>
+                    <p id="sum-yape" class="text-xl font-bold text-slate-900 mt-1">S/ 0.00</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                    <p class="text-xs font-medium text-cyan-600">Plin</p>
+                    <p id="sum-plin" class="text-xl font-bold text-slate-900 mt-1">S/ 0.00</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-4">
+                <h3 class="text-sm font-bold text-slate-900 mb-3">Movimientos Recientes</h3>
+                <div id="cash-movements" class="space-y-2 text-xs"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- BARRA INFERIOR FIJA EN LA PARTE INFERIOR -->
+    <nav id="fixed-bottom-nav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 px-1 py-1.5 shadow-lg">
+        <button type="button" onclick="switchView('pos')" id="nav-pos"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 transition-colors">
+            <i data-lucide="zap" class="w-5 h-5 mb-0.5"></i>
+            <span>Vender</span>
+        </button>
+
+        <button type="button" onclick="switchView('orders')" id="nav-orders"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-[11px] font-semibold text-blue-600 relative transition-colors">
+            <i data-lucide="clipboard-list" class="w-5 h-5 mb-0.5"></i>
+            <span>Pedidos</span>
+            <span id="pending-badge" class="bg-amber-100 text-amber-800 border border-amber-200 text-[9px] font-extrabold px-1.5 rounded-full leading-tight">2</span>
+        </button>
+
+        <button type="button" onclick="switchView('catalog')" id="nav-catalog"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 transition-colors">
+            <i data-lucide="package" class="w-5 h-5 mb-0.5"></i>
+            <span>Productos</span>
+        </button>
+
+        <button type="button" onclick="switchView('customers')" id="nav-customers"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 transition-colors">
+            <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+            <span>Clientes</span>
+        </button>
+
+        <button type="button" onclick="switchView('cashier')" id="nav-cashier"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 transition-colors">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i>
+            <span>Resumen</span>
+        </button>
+    </nav>
+
+    <!-- MODAL TICKET / COMPROBANTE -->
+    <div id="ticket-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Comprobante de Pedido</h3>
+                    <span id="ticket-code" class="font-mono text-xs font-bold text-blue-600">#rol-417-01</span>
+                </div>
+                <button type="button" onclick="closeTicketModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="ticket-meta" class="bg-slate-50 rounded-xl p-3 text-xs space-y-1"></div>
+            <div id="ticket-items" class="border-y border-slate-100 py-2.5 text-xs space-y-1.5"></div>
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">Total</span>
+                <span id="ticket-total" class="text-lg font-extrabold text-slate-900">S/ 0.00</span>
+            </div>
+            <button type="button" onclick="closeTicketModal()" class="w-full py-2.5 bg-slate-900 text-white font-semibold rounded-xl text-xs">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL NUEVO PRODUCTO -->
+    <div id="product-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm font-bold text-slate-900">Nuevo Producto</h3>
+                <button type="button" onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="createProduct(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nombre</label>
+                    <input type="text" id="new-prod-name" required placeholder="Ej. Café Molido HYO"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Categoría</label>
+                    <select id="new-prod-cat" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        <option value="Bebidas">Bebidas</option>
+                        <option value="Abarrotes">Abarrotes</option>
+                        <option value="Comidas">Comidas</option>
+                        <option value="Frescos">Frescos</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Precio Unidad (S/)</label>
+                        <input type="number" step="0.10" min="0" id="new-prod-unit" required value="5.00"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Precio Paquete (S/)</label>
+                        <input type="number" step="0.10" min="0" id="new-prod-pack" required value="28.00"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl">
+                    Guardar Producto
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN -->
+    <div id="config-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm font-bold text-slate-900">Configuración Rápida</h3>
+                <button type="button" onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+                Estado de nube: <strong class="text-sky-700">Conectado (Firebase Realtime DB)</strong>.<br>
+                Rol activo: <strong class="text-indigo-700">Administrador</strong>.
+            </p>
+            <button type="button" onclick="closeConfigModal()" class="w-full py-2.5 bg-slate-900 text-white font-semibold rounded-xl">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 transform translate-y-24 opacity-0 transition-all duration-300 z-50 text-xs font-semibold whitespace-nowrap">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-text">Listo</span>
+    </div>
+
+    <script>
+        // Datos iniciales de ejemplo para la vista previa
+        const categories = ['Todos', 'Bebidas', 'Abarrotes', 'Comidas', 'Frescos'];
+        let activeCategory = 'Todos';
+        let activeView = 'orders';
+        let orderFilter = 'Todos';
+
+        let products = [
+            { id: 1, name: 'Espirulina café', category: 'Bebidas', unitPrice: 7.00, unitStock: 24, packPrice: 38.00, packStock: 5 },
+            { id: 2, name: 'Arroz Extra Costeño', category: 'Abarrotes', unitPrice: 4.50, unitStock: 40, packPrice: 42.00, packStock: 8 },
+            { id: 3, name: 'Inca Kola 1.5L', category: 'Bebidas', unitPrice: 7.50, unitStock: 30, packPrice: 42.00, packStock: 10 },
+            { id: 4, name: 'Menú Ejecutivo del Día', category: 'Comidas', unitPrice: 12.00, unitStock: 20, packPrice: 55.00, packStock: 4 },
+            { id: 5, name: 'Huevos Pardos', category: 'Frescos', unitPrice: 0.70, unitStock: 120, packPrice: 18.50, packStock: 14 },
+            { id: 6, name: 'Leche Evaporada Gloria', category: 'Abarrotes', unitPrice: 4.20, unitStock: 48, packPrice: 24.50, packStock: 9 }
+        ];
+
+        let orders = [
+            {
+                id: 'rol-417-01',
+                date: '11/12/2026 10:42 p. m.',
+                customer: 'Rolan (Catálogo)',
+                phone: '963582417',
+                type: 'Catálogo Web',
+                paymentMethod: 'Yape',
+                status: 'Pendiente',
+                items: [{ name: 'Espirulina café', qty: 1, unit: 'unid', price: 7.00 }],
+                total: 7.00
+            },
+            {
+                id: 'jul-044-01',
+                date: '11/12/2026 10:37 p. m.',
+                customer: 'Julio (Catálogo)',
+                phone: '987000044',
+                type: 'Catálogo Web',
+                paymentMethod: 'Efectivo',
+                status: 'Pendiente',
+                items: [{ name: 'Inca Kola 1.5L', qty: 2, unit: 'unid', price: 7.50 }],
+                total: 15.00
+            },
+            {
+                id: 'mar-512-01',
+                date: '11/12/2026 09:15 p. m.',
+                customer: 'María Gómez',
+                phone: '954112512',
+                type: 'Local',
+                paymentMethod: 'Plin',
+                status: 'Pagado',
+                items: [{ name: 'Menú Ejecutivo del Día', qty: 2, unit: 'unid', price: 12.00 }],
+                total: 24.00
+            }
+        ];
+
+        let drafts = [
+            { id: 1, label: 'Orden #1', customer: '', phone: '', type: 'Local', paymentMethod: 'Efectivo', items: [] }
+        ];
+        let activeDraftId = 1;
+
+        function getDraft() {
+            return drafts.find(d => d.id === activeDraftId) || drafts[0];
+        }
+
+        function switchView(viewName) {
+            activeView = viewName;
+            ['pos', 'orders', 'catalog', 'customers', 'cashier'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const btn = document.getElementById(`nav-${v}`);
+                if (v === viewName) {
+                    el.classList.remove('hidden');
+                    btn.className = 'bottom-nav-btn flex flex-col items-center justify-center py-1 text-[11px] font-semibold text-blue-600 relative transition-colors';
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = 'bottom-nav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 relative transition-colors';
+                }
+            });
+
+            if (viewName === 'pos') {
+                renderPosCategories();
+                renderPosProducts();
+                renderDraftUI();
+            } else if (viewName === 'orders') {
+                renderOrders();
+            } else if (viewName === 'catalog') {
+                renderCatalog();
+            } else if (viewName === 'customers') {
+                renderCustomers();
+            } else if (viewName === 'cashier') {
+                renderCashier();
+            }
+            lucide.createIcons();
+        }
+
+        function toggleCatalogPreview() {
+            activeCategory = 'Todos';
+            switchView('pos');
+            showToast('Mostrando vista rápida de catálogo y venta');
+        }
+
+        // ---------------- PEDIDOS ----------------
+        function setOrderFilter(filter) {
+            orderFilter = filter;
+            document.querySelectorAll('.order-filter-btn').forEach(btn => {
+                const match = btn.dataset.filter === filter;
+                btn.className = match
+                    ? 'order-filter-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-slate-900 shadow-2xs'
+                    : 'order-filter-btn px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600';
+            });
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const pending = orders.filter(o => o.status === 'Pendiente');
+            const badge = document.getElementById('pending-badge');
+            if (badge) {
+                badge.textContent = pending.length;
+                badge.classList.toggle('hidden', pending.length === 0);
+            }
+
+            const list = orderFilter === 'Todos'
+                ? orders
+                : orders.filter(o => o.status === orderFilter);
+
+            const grid = document.getElementById('orders-grid');
+            if (!grid) return;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-8 text-center text-xs text-slate-500">No hay pedidos en este filtro.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(o => {
+                const isPending = o.status === 'Pendiente';
+                return `
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="font-mono text-xs font-bold text-blue-600">#${o.id}</span>
+                                    <p class="text-[11px] text-slate-400">${o.date}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                                    isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'
+                                }">${o.status}</span>
+                            </div>
+
+                            <div class="bg-slate-50 px-3 py-2 rounded-xl text-xs">
+                                <p class="font-semibold text-slate-800">${o.customer}</p>
+                                <p class="text-[11px] text-blue-600 font-medium flex items-center gap-1 mt-0.5">
+                                    <i data-lucide="phone" class="w-3 h-3"></i>
+                                    <span>${o.phone || 'Sin celular'}</span>
+                                </p>
+                            </div>
+
+                            <div class="space-y-1 text-xs border-t border-slate-100 pt-2">
+                                ${o.items.map(i => `
+                                    <div class="flex justify-between text-slate-700">
+                                        <span>${i.qty} ${i.unit} • ${i.name}</span>
+                                        <span class="font-bold text-slate-900">S/ ${(i.qty * i.price).toFixed(2)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Total</span>
+                                <span class="text-base font-extrabold text-slate-900">S/ ${o.total.toFixed(2)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openTicket('${o.id}')"
+                                    class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+                                    Ticket
+                                </button>
+                                ${isPending ? `
+                                    <button type="button" onclick="chargeOrder('${o.id}')"
+                                        class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs">
+                                        Cobrar
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function chargeOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.status = 'Pagado';
+            renderOrders();
+            renderCashier();
+            showToast(`Pedido #${order.id} cobrado`);
+        }
+
+        function openTicket(orderId) {
+            const o = orders.find(item => item.id === orderId);
+            if (!o) return;
+            document.getElementById('ticket-code').textContent = `#${o.id}`;
+            document.getElementById('ticket-meta').innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-500">Fecha:</span><span class="font-semibold">${o.date}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Cliente:</span><span class="font-semibold">${o.customer}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Celular:</span><span class="font-semibold text-blue-600">${o.phone || '-'}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Estado:</span><span class="font-semibold">${o.status}</span></div>
+            `;
+            document.getElementById('ticket-items').innerHTML = o.items.map(i => `
+                <div class="flex justify-between">
+                    <span>${i.qty} ${i.unit} x ${i.name}</span>
+                    <span class="font-bold">S/ ${(i.qty * i.price).toFixed(2)}</span>
+                </div>
+            `).join('');
+            document.getElementById('ticket-total').textContent = `S/ ${o.total.toFixed(2)}`;
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeTicketModal() {
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ---------------- VENDER / POS ----------------
+        function renderPosCategories() {
+            const container = document.getElementById('pos-categories');
+            if (!container) return;
+            container.innerHTML = categories.map(cat => {
+                const active = cat === activeCategory;
+                return `
+                    <button type="button" onclick="selectPosCategory('${cat}')"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 ${
+                            active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }">${cat}</button>
+                `;
+            }).join('');
+        }
+
+        function selectPosCategory(cat) {
+            activeCategory = cat;
+            renderPosCategories();
+            renderPosProducts();
+        }
+
+        function renderPosProducts() {
+            const term = (document.getElementById('pos-search')?.value || '').toLowerCase();
+            const filtered = products.filter(p =>
+                (activeCategory === 'Todos' || p.category === activeCategory) &&
+                p.name.toLowerCase().includes(term)
+            );
+            const grid = document.getElementById('pos-products-grid');
+            if (!grid) return;
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-3 flex flex-col justify-between space-y-2.5 shadow-2xs">
+                    <div>
+                        <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${p.category}</span>
+                        <h3 class="text-xs font-bold text-slate-800 mt-1.5 line-clamp-2">${p.name}</h3>
+                    </div>
+                    <div class="space-y-1.5">
+                        <button type="button" onclick="addItemToDraft(${p.id}, 'unid')"
+                            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-600 hover:text-white border border-slate-200/80 text-xs transition-colors">
+                            <span class="font-semibold">Unidad</span>
+                            <span class="font-extrabold">S/ ${p.unitPrice.toFixed(2)}</span>
+                        </button>
+                        <button type="button" onclick="addItemToDraft(${p.id}, 'paq')"
+                            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-600 hover:text-white border border-slate-200/80 text-xs transition-colors">
+                            <span class="font-semibold">Paquete</span>
+                            <span class="font-extrabold">S/ ${p.packPrice.toFixed(2)}</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addDraftOrder() {
+            const id = Date.now();
+            drafts.push({
+                id,
+                label: `Orden #${drafts.length + 1}`,
+                customer: '',
+                phone: '',
+                type: 'Local',
+                paymentMethod: 'Efectivo',
+                items: []
+            });
+            activeDraftId = id;
+            renderDraftUI();
+            showToast('Nueva orden creada');
+        }
+
+        function clearDraftItems() {
+            const d = getDraft();
+            d.items = [];
+            renderDraftUI();
+        }
+
+        function updateDraftMeta() {
+            const d = getDraft();
+            d.customer = document.getElementById('draft-customer').value;
+            d.phone = document.getElementById('draft-phone').value;
+            d.type = document.getElementById('draft-type').value;
+            renderDraftTabs();
+        }
+
+        function setPaymentMethod(method) {
+            getDraft().paymentMethod = method;
+            ['Efectivo', 'Yape', 'Plin'].forEach(m => {
+                const btn = document.getElementById(`pay-${m}`);
+                if (!btn) return;
+                btn.className = m === method
+                    ? 'py-2 rounded-xl border text-xs font-semibold transition-all bg-blue-600 text-white border-blue-600'
+                    : 'py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-all';
+            });
+            document.getElementById('cash-box').style.display = method === 'Efectivo' ? 'flex' : 'none';
+        }
+
+        function addItemToDraft(prodId, unit) {
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return;
+            const price = unit === 'paq' ? prod.packPrice : prod.unitPrice;
+            const d = getDraft();
+            const existing = d.items.find(i => i.prodId === prodId && i.unit === unit);
+            if (existing) existing.qty += 1;
+            else d.items.push({ prodId, name: prod.name, unit, price, qty: 1 });
+            renderDraftUI();
+            showToast(`${prod.name} agregado`);
+        }
+
+        function changeDraftQty(idx, delta) {
+            const d = getDraft();
+            d.items[idx].qty += delta;
+            if (d.items[idx].qty <= 0) d.items.splice(idx, 1);
+            renderDraftUI();
+        }
+
+        function calcChange() {
+            const total = getDraft().items.reduce((s, i) => s + i.qty * i.price, 0);
+            const paid = parseFloat(document.getElementById('amount-paid')?.value) || 0;
+            const change = Math.max(0, paid - total);
+            document.getElementById('change-display').textContent = `S/ ${change.toFixed(2)}`;
+        }
+
+        function renderDraftTabs() {
+            const c = document.getElementById('draft-tabs');
+            if (!c) return;
+            c.innerHTML = drafts.map(d => `
+                <button type="button" onclick="activeDraftId=${d.id}; renderDraftUI();"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
+                        d.id === activeDraftId ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                    }">${d.customer.trim() || d.label}</button>
+            `).join('');
+        }
+
+        function renderDraftUI() {
+            const d = getDraft();
+            renderDraftTabs();
+            document.getElementById('draft-customer').value = d.customer;
+            document.getElementById('draft-phone').value = d.phone;
+            document.getElementById('draft-type').value = d.type;
+            document.getElementById('draft-detail-count').textContent = d.items.length;
+
+            const list = document.getElementById('draft-items-list');
+            const totalEl = document.getElementById('draft-total');
+            const saveBtn = document.getElementById('btn-save-pending');
+            const chargeBtn = document.getElementById('btn-charge-now');
+
+            if (d.items.length === 0) {
+                list.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Aún no hay productos en esta orden.</p>`;
+                totalEl.textContent = 'S/ 0.00';
+                saveBtn.disabled = true;
+                chargeBtn.disabled = true;
+                calcChange();
+                return;
+            }
+
+            saveBtn.disabled = false;
+            chargeBtn.disabled = false;
+            const total = d.items.reduce((s, i) => s + i.qty * i.price, 0);
+            totalEl.textContent = `S/ ${total.toFixed(2)}`;
+
+            list.innerHTML = d.items.map((item, idx) => `
+                <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 truncate">${item.name}</p>
+                        <p class="text-[11px] text-slate-500">${item.unit} • S/ ${item.price.toFixed(2)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="changeDraftQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 font-bold">-</button>
+                        <span class="font-bold">${item.qty}</span>
+                        <button type="button" onclick="changeDraftQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 font-bold">+</button>
+                        <span class="font-extrabold text-slate-900 w-16 text-right">S/ ${(item.qty * item.price).toFixed(2)}</span>
+                    </div>
+                </div>
+            `).join('');
+            calcChange();
+        }
+
+        function submitDraft(status) {
+            const d = getDraft();
+            if (d.items.length === 0) return;
+            const total = d.items.reduce((s, i) => s + i.qty * i.price, 0);
+            const customerName = d.customer.trim() || 'Cliente Mostrador';
+            const codePrefix = customerName.toLowerCase().replace(/[^a-z]/g, '').slice(0, 3).padEnd(3, 'x');
+            const phoneTail = (d.phone.replace(/\D/g, '').slice(-3) || '001').padStart(3, '0');
+            const newId = `${codePrefix}-${phoneTail}-01`;
+
+            orders.unshift({
+                id: newId,
+                date: '11/12/2026 11:45 p. m.',
+                customer: customerName,
+                phone: d.phone.trim(),
+                type: d.type,
+                paymentMethod: d.paymentMethod,
+                status,
+                items: d.items.map(i => ({ ...i })),
+                total
+            });
+
+            d.items = [];
+            d.customer = '';
+            d.phone = '';
+            document.getElementById('amount-paid').value = '';
+            renderDraftUI();
+            switchView('orders');
+            showToast(status === 'Pagado' ? `Venta #${newId} cobrada` : `Pedido #${newId} guardado`);
+        }
+
+        // ---------------- CATÁLOGO ----------------
+        function renderCatalog() {
+            const tbody = document.getElementById('catalog-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = products.map(p => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-3 px-4 font-semibold text-slate-800">${p.name}</td>
+                    <td class="py-3 px-4"><span class="bg-blue-50 text-blue-700 font-semibold px-2.5 py-0.5 rounded-full">${p.category}</span></td>
+                    <td class="py-3 px-4 font-bold text-slate-900">S/ ${p.unitPrice.toFixed(2)} <span class="text-[11px] font-normal text-slate-500">(${p.unitStock})</span></td>
+                    <td class="py-3 px-4 font-bold text-slate-900">S/ ${p.packPrice.toFixed(2)} <span class="text-[11px] font-normal text-slate-500">(${p.packStock})</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function openNewProductModal() {
+            const m = document.getElementById('product-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const m = document.getElementById('product-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function createProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-prod-name').value.trim();
+            const category = document.getElementById('new-prod-cat').value;
+            const unitPrice = parseFloat(document.getElementById('new-prod-unit').value) || 0;
+            const packPrice = parseFloat(document.getElementById('new-prod-pack').value) || 0;
+            if (!name) return;
+            products.unshift({ id: Date.now(), name, category, unitPrice, unitStock: 20, packPrice, packStock: 5 });
+            document.getElementById('new-prod-name').value = '';
+            closeProductModal();
+            renderCatalog();
+            showToast('Producto agregado');
+        }
+
+        // ---------------- CLIENTES ----------------
+        function renderCustomers() {
+            const q = (document.getElementById('customer-filter')?.value || '').toLowerCase();
+            const unique = [];
+            const seen = new Set();
+            orders.forEach(o => {
+                const cleanName = o.customer.replace(/\(Catálogo\)/gi, '').trim();
+                const key = `${cleanName.toLowerCase()}|${o.phone || ''}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    unique.push({ name: cleanName, phone: o.phone || 'Sin celular', total: o.total });
+                } else {
+                    const existing = unique.find(u => `${u.name.toLowerCase()}|${u.phone}` === key);
+                    if (existing) existing.total += o.total;
+                }
+            });
+
+            const filtered = unique.filter(c => c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q));
+            const grid = document.getElementById('customers-grid');
+            if (!grid) return;
+
+            grid.innerHTML = filtered.map(c => `
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">${c.name}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">${c.phone}</p>
+                        <p class="text-xs font-bold text-emerald-600 mt-1">Acumulado: S/ ${c.total.toFixed(2)}</p>
+                    </div>
+                    <button type="button" onclick="showToast('Catálogo listo para enviar a ${c.name}')"
+                        class="px-3 py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                        <span>Catálogo WA</span>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // ---------------- RESUMEN CAJA ----------------
+        function renderCashier() {
+            const paid = orders.filter(o => o.status === 'Pagado');
+            const total = paid.reduce((s, o) => s + o.total, 0);
+            const sumPay = m => paid.filter(o => o.paymentMethod === m).reduce((s, o) => s + o.total, 0);
+
+            document.getElementById('sum-total').textContent = `S/ ${total.toFixed(2)}`;
+            document.getElementById('sum-count').textContent = `${paid.length} ventas cobradas`;
+            document.getElementById('sum-efectivo').textContent = `S/ ${sumPay('Efectivo').toFixed(2)}`;
+            document.getElementById('sum-yape').textContent = `S/ ${sumPay('Yape').toFixed(2)}`;
+            document.getElementById('sum-plin').textContent = `S/ ${sumPay('Plin').toFixed(2)}`;
+
+            const mov = document.getElementById('cash-movements');
+            if (!mov) return;
+            mov.innerHTML = paid.length
+                ? paid.map(o => `
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                        <div>
+                            <span class="font-mono font-bold text-blue-600 mr-2">#${o.id}</span>
+                            <span class="font-semibold text-slate-800">${o.customer}</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${o.paymentMethod}</span>
+                            <span class="font-bold text-emerald-600">+ S/ ${o.total.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `).join('')
+                : `<p class="text-slate-400">Aún no hay ventas cobradas.</p>`;
+        }
+
+        function openConfigModal() {
+            const m = document.getElementById('config-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeConfigModal() {
+            const m = document.getElementById('config-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 2400);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            switchView('orders');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
