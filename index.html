@@ -56,8 +56,8 @@
     <!-- NAVBAR PRINCIPAL -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-            <!-- Logo e Identidad -->
-            <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Logo e Identidad (5 toques/clics rápidos abren acceso discreto de equipo) -->
+            <div id="brand-logo-trigger" onclick="handleBrandSecretTap()" class="flex items-center gap-2.5 min-w-0 cursor-pointer select-none">
                 <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                 </div>
@@ -68,14 +68,14 @@
                         <span id="cloud-sync-badge" class="hidden text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>Nube
                         </span>
-                        <span id="role-badge" class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Catálogo</span>
+                        <span id="role-badge" class="hidden text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Catálogo</span>
                     </div>
                     <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Catálogo en línea y pedidos directos</p>
                 </div>
             </div>
 
             <!-- Navegación Central (Desktop - Solo Personal Autenticado) -->
-            <nav id="desktop-admin-nav" class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
+            <nav id="desktop-admin-nav" class="hidden items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
                 <button type="button" onclick="switchTab('pos')" id="tab-pos" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
                     <i data-lucide="zap" class="w-3.5 h-3.5"></i>
                     <span>Vender</span>
@@ -103,10 +103,10 @@
                 </button>
             </nav>
 
-            <!-- Acciones Derecha -->
-            <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Botón visible para público general (sin sesión) -->
-                <button type="button" id="btn-staff-login" onclick="openStaffLoginModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <!-- Acciones Derecha (Oculto totalmente para clientes sin sesión) -->
+            <div id="header-right-actions" class="hidden items-center gap-1.5 shrink-0">
+                <!-- Botón oculto por defecto; solo visible si se habilita explícitamente -->
+                <button type="button" id="btn-staff-login" onclick="openStaffLoginModal()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold items-center gap-1.5 transition-colors">
                     <i data-lucide="lock" class="w-3.5 h-3.5 text-blue-600"></i>
                     <span>Acceso Equipo</span>
                 </button>
@@ -1040,6 +1040,36 @@
         let staffAccounts = JSON.parse(localStorage.getItem('hyo_staff_accounts')) || [];
         let currentStaffSession = JSON.parse(localStorage.getItem('hyo_staff_session')) || null;
         let staffViewingPublicCatalog = false;
+        let brandTapCount = 0;
+        let brandTapResetTimer = null;
+
+        function hasSecretStaffUrlParam() {
+            return urlParams.get('acceso') === 'equipo' || urlParams.get('admin') === '1';
+        }
+
+        function handleBrandSecretTap() {
+            if (isStaffAuthenticated()) return;
+            brandTapCount += 1;
+            clearTimeout(brandTapResetTimer);
+            if (brandTapCount >= 5) {
+                brandTapCount = 0;
+                triggerHaptic(25);
+                openStaffLoginModal();
+                return;
+            }
+            brandTapResetTimer = setTimeout(() => {
+                brandTapCount = 0;
+            }, 1800);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
+                e.preventDefault();
+                if (!isStaffAuthenticated()) {
+                    openStaffLoginModal();
+                }
+            }
+        });
 
         function isStaffAuthenticated() {
             return Boolean(currentStaffSession && currentStaffSession.email);
@@ -1297,6 +1327,7 @@
             const clientView = document.getElementById('view-client-store');
             const desktopNav = document.getElementById('desktop-admin-nav');
             const mobileNav = document.getElementById('mobile-admin-nav');
+            const rightActions = document.getElementById('header-right-actions');
             const loginBtn = document.getElementById('btn-staff-login');
             const staffControls = document.getElementById('staff-header-controls');
             const roleBadge = document.getElementById('role-badge');
@@ -1310,22 +1341,29 @@
             });
 
             if (isStaffAuthenticated()) {
+                rightActions?.classList.remove('hidden');
+                rightActions?.classList.add('flex');
                 loginBtn?.classList.add('hidden');
+                loginBtn?.classList.remove('flex');
                 staffControls?.classList.remove('hidden');
                 staffControls?.classList.add('flex');
                 if (roleBadge) {
+                    roleBadge.classList.remove('hidden');
                     roleBadge.textContent = isAdminRole() ? 'Admin' : 'Empleado';
                     roleBadge.className = isAdminRole()
                         ? 'text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md'
                         : 'text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md';
                 }
             } else {
-                loginBtn?.classList.remove('hidden');
+                // Ocultar por completo el botón de Acceso Equipo y los controles de personal al público general
+                rightActions?.classList.add('hidden');
+                rightActions?.classList.remove('flex');
+                loginBtn?.classList.add('hidden');
+                loginBtn?.classList.remove('flex');
                 staffControls?.classList.add('hidden');
                 staffControls?.classList.remove('flex');
                 if (roleBadge) {
-                    roleBadge.textContent = 'Catálogo';
-                    roleBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md';
+                    roleBadge.classList.add('hidden');
                 }
             }
 
@@ -2135,6 +2173,9 @@
             renderCashier();
             renderStaffAccounts();
             applyRolePermissionsAndView();
+            if (!isStaffAuthenticated() && hasSecretStaffUrlParam()) {
+                openStaffLoginModal();
+            }
             lucide.createIcons();
         });
 
