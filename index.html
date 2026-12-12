@@ -1,4 +1,4 @@
-html prueba 
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -79,6 +79,9 @@ html prueba
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Ventas Rápidas HYO</h1>
                         <span id="offline-indicator" class="hidden text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md">Offline</span>
+                        <span id="cloud-sync-badge" class="hidden text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>Nube
+                        </span>
                         <span id="client-mode-badge" class="hidden text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Catálogo</span>
                     </div>
                     <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">App móvil de ventas rápidas, unidades y pedidos</p>
@@ -586,29 +589,39 @@ html prueba
                     </div>
                 </div>
 
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                        Instalar como App en el Celular
+                <!-- Sincronización en la Nube Gratis (Firebase Realtime Database) -->
+                <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <p class="font-bold text-sky-900 flex items-center gap-1.5">
+                            <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-600"></i>
+                            Catálogo en la Nube (Gratis)
+                        </p>
+                        <span id="cloud-status-label" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-sky-200">Sin conectar</span>
+                    </div>
+                    <p class="text-[11px] text-sky-800 leading-relaxed">
+                        Conecta tu base de datos gratuita de <strong>Firebase Realtime Database</strong> para que tus clientes vean todos tus productos, precios y fotos desde cualquier celular, y sus pedidos te lleguen aquí al instante:
                     </p>
-                    <p class="text-[11px] leading-relaxed">En <strong>Chrome/Brave (Android)</strong> o <strong>Safari (iPhone)</strong>, toca el menú (<span class="font-semibold">⋮</span> o <span class="font-semibold">Compartir</span>) y elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla de inicio"</strong>.</p>
-                </div>
-
-                <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-2">
-                    <p class="font-bold text-blue-900 flex items-center gap-1.5">
-                        <i data-lucide="database" class="w-3.5 h-3.5 text-blue-600"></i>
-                        Copia de Seguridad en el Celular
-                    </p>
-                    <div class="flex gap-2 pt-1">
-                        <button type="button" onclick="exportBackupJSON()" class="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                            <span>Guardar Copia</span>
+                    <div class="flex gap-2">
+                        <input type="url" id="firebase-db-url-input" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" 
+                            class="flex-1 px-3 py-1.5 bg-white border border-sky-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500">
+                        <button type="button" onclick="saveFirebaseDbUrl()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-xs">
+                            Conectar
                         </button>
-                        <label class="flex-1 py-2 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                            <span>Restaurar</span>
-                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                        </label>
+                    </div>
+                    <div class="flex items-center justify-between pt-0.5">
+                        <button type="button" onclick="syncAllToCloud(true)" class="text-[11px] font-bold text-sky-700 hover:underline flex items-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            <span>Subir catálogo ahora</span>
+                        </button>
+                        <details class="text-[11px] text-sky-700 cursor-pointer">
+                            <summary class="font-semibold">¿Cómo obtener el link gratis?</summary>
+                            <ol class="mt-1.5 pl-4 list-decimal space-y-1 text-[10px] text-slate-600 bg-white p-2 rounded-lg border border-sky-100">
+                                <li>Entra a <strong>console.firebase.google.com</strong> y crea un proyecto gratis.</li>
+                                <li>Ve a <strong>Compilación → Realtime Database → Crear base de datos</strong>.</li>
+                                <li>Elige <strong>Comenzar en modo de prueba</strong> y copia la URL <code class="text-sky-700">https://...firebaseio.com</code>.</li>
+                                <li>Pégala arriba y toca <strong>Conectar</strong>. ¡El enlace de WhatsApp lo incluirá solo!</li>
+                            </ol>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -1020,781 +1033,172 @@ html prueba
         let clientSavedOrders = JSON.parse(localStorage.getItem('hyo_client_orders')) || [];
         let customers = JSON.parse(localStorage.getItem('hyo_customers')) || [];
         let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '';
+        let firebaseDbUrl = (urlParams.get('db') || localStorage.getItem('hyo_firebase_db_url') || '').replace(/\/+$/, '');
+        if (urlParams.get('db')) {
+            localStorage.setItem('hyo_firebase_db_url', firebaseDbUrl);
+        }
+        let cloudPollTimer = null;
 
         let selectedCategory = 'Todos';
-        let clientSelectedCategory = 'Todos';
-        let clientCart = [];
-        let orderStatusFilter = 'Todos';
-        let currentReceiptOrder = null;
-        let currentProductImage = '';
-        let categoryToDelete = null;
-        let customerToDeleteId = null;
-
-        function getActiveDraft() {
-            return drafts.find(d => d.id === activeDraftId) || drafts[0];
-        }
-
+// ... existing code ... -->
         function saveToStorage() {
             localStorage.setItem('hyo_categories', JSON.stringify(categories));
             localStorage.setItem('hyo_products', JSON.stringify(products));
             localStorage.setItem('hyo_orders', JSON.stringify(orders));
             localStorage.setItem('hyo_client_orders', JSON.stringify(clientSavedOrders));
             localStorage.setItem('hyo_customers', JSON.stringify(customers));
-        }
-
-        // Genera código personalizado: #jua-044-01 (3 primeras letras primer nombre - 3 últimos dígitos celular - correlativo)
-        function generateCustomOrderId(customerName, customerPhone) {
-            const cleanBaseName = (customerName || '').replace(/\(Catálogo\)/gi, '').trim();
-            const firstWord = (cleanBaseName.split(/\s+/)[0] || 'cli')
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-zA-Z0-9]/g, '')
-                .toLowerCase();
-            const namePart = (firstWord.slice(0, 3) || 'cli').padEnd(3, 'x');
-
-            const digits = (customerPhone || '').replace(/\D/g, '');
-            const phonePart = digits.length >= 3 ? digits.slice(-3) : (digits || '000').padStart(3, '0');
-
-            const prefix = `${namePart}-${phonePart}`;
-            const allExisting = [...orders, ...clientSavedOrders];
-            const matchingIds = new Set(
-                allExisting
-                    .map(o => (o.id || '').toLowerCase())
-                    .filter(id => id.startsWith(prefix + '-'))
-            );
-            const seq = String(matchingIds.size + 1).padStart(2, '0');
-            return `${prefix}-${seq}`;
-        }
-
-        function saveStoreWhatsApp() {
-            const val = document.getElementById('store-whatsapp-input').value.trim();
-            storeWhatsApp = val;
-            localStorage.setItem('hyo_store_whatsapp', val);
-            showToast('WhatsApp del negocio guardado');
-        }
-
-        function getCatalogShareUrl(customerName = '', customerPhone = '') {
-            const url = new URL(window.location.href.split('?')[0]);
-            url.searchParams.set('modo', 'cliente');
-            if (customerName) url.searchParams.set('cliente', customerName);
-            if (customerPhone) url.searchParams.set('cel', customerPhone);
-            return url.toString();
-        }
-
-        function copyCatalogLink() {
-            const link = getCatalogShareUrl();
-            const textarea = document.createElement('textarea');
-            textarea.value = link;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('Enlace de catálogo copiado');
-        }
-
-        async function shareCatalogLinkNative() {
-            const link = getCatalogShareUrl();
-            const shareText = `¡Hola! Revisa nuestro catálogo de productos y haz tu pedido rápido aquí:\n${link}`;
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: 'Catálogo - Ventas Rápidas HYO',
-                        text: 'Revisa nuestro catálogo de productos y realiza tu pedido:',
-                        url: link
-                    });
-                    return;
-                } catch (e) {}
+            if (firebaseDbUrl && !isClientOnlyMode) {
+                syncAllToCloud(false);
             }
-            window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
-        }
-
-        function shareCatalogToCustomerWhatsApp(customerId) {
-            const cust = customers.find(c => c.id === customerId);
-            if (!cust) return;
-            const link = getCatalogShareUrl(cust.name, cust.phone || '');
-            const msg = `¡Hola *${cust.name}*! 👋 Te compartimos nuestro catálogo actualizado de *Ventas Rápidas HYO* para que elijas tus productos y nos envíes tu pedido:\n\n${link}`;
-            const cleanPhone = (cust.phone || '').replace(/\D/g, '');
-            const waTarget = cleanPhone.length === 9 ? `51${cleanPhone}` : cleanPhone;
-            const waUrl = waTarget
-                ? `https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`
-                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(waUrl, '_blank');
         }
 
         // =====================================================================
-        // INICIALIZACIÓN Y CONTROL DE MODO CLIENTE VS ADMIN
+        // SINCRONIZACIÓN GRATUITA EN LA NUBE (FIREBASE REALTIME DATABASE REST)
         // =====================================================================
-        function applyInterfaceMode() {
-            const desktopNav = document.getElementById('desktop-admin-nav');
-            const mobileNav = document.getElementById('mobile-admin-nav');
-            const adminActions = document.getElementById('header-admin-actions');
-            const previewExit = document.getElementById('header-preview-exit');
-            const clientBadge = document.getElementById('client-mode-badge');
-            const subtitle = document.getElementById('header-subtitle');
-            const clientStoreView = document.getElementById('view-client-store');
-            const posView = document.getElementById('view-pos');
-            const mobileAdminFab = document.getElementById('mobile-cart-fab');
+        function updateCloudStatusUI() {
+            const badge = document.getElementById('cloud-sync-badge');
+            const label = document.getElementById('cloud-status-label');
+            if (firebaseDbUrl) {
+                badge?.classList.remove('hidden');
+                if (label) {
+                    label.textContent = 'Conectado';
+                    label.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                }
+            } else {
+                badge?.classList.add('hidden');
+                if (label) {
+                    label.textContent = 'Sin conectar';
+                    label.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-sky-200';
+                }
+            }
+        }
 
-            if (isClientOnlyMode) {
-                desktopNav?.classList.add('hidden');
-                desktopNav?.classList.remove('md:flex');
-                mobileNav?.classList.add('hidden');
-                adminActions?.classList.add('hidden');
-                mobileAdminFab?.classList.add('hidden');
-                clientBadge?.classList.remove('hidden');
-                if (subtitle) subtitle.textContent = 'Catálogo virtual de productos y pedidos';
+        async function saveFirebaseDbUrl() {
+            const raw = document.getElementById('firebase-db-url-input').value.trim().replace(/\/+$/, '');
+            if (!raw) {
+                firebaseDbUrl = '';
+                localStorage.removeItem('hyo_firebase_db_url');
+                updateCloudStatusUI();
+                showToast('Sincronización en nube desconectada');
+                return;
+            }
+            if (!raw.startsWith('https://')) {
+                showToast('La URL debe empezar con https://');
+                return;
+            }
+            firebaseDbUrl = raw;
+            localStorage.setItem('hyo_firebase_db_url', firebaseDbUrl);
+            updateCloudStatusUI();
+            await syncAllToCloud(true);
+            startCloudPolling();
+        }
 
-                if (isPreviewFromAdmin) {
-                    previewExit?.classList.remove('hidden');
-                    previewExit?.classList.add('flex');
-                } else {
-                    previewExit?.classList.add('hidden');
+        async function syncAllToCloud(notify = false) {
+            if (!firebaseDbUrl) {
+                if (notify) showToast('Primero pega tu URL de Firebase');
+                return;
+            }
+            try {
+                const payload = {
+                    updatedAt: Date.now(),
+                    categories,
+                    products,
+                    storeWhatsApp
+                };
+                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_catalog.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                updateCloudStatusUI();
+                if (notify) showToast('Catálogo sincronizado en la nube');
+            } catch (err) {
+                if (notify) showToast('Error al conectar con Firebase (revisa reglas en modo prueba)');
+            }
+        }
+
+        async function pullCatalogFromCloud() {
+            if (!firebaseDbUrl) return;
+            try {
+                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_catalog.json`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data) return;
+
+                if (Array.isArray(data.categories) && data.categories.length > 0) {
+                    categories = data.categories;
+                    localStorage.setItem('hyo_categories', JSON.stringify(categories));
+                }
+                if (Array.isArray(data.products) && data.products.length > 0) {
+                    products = data.products.map(normalizeProduct);
+                    localStorage.setItem('hyo_products', JSON.stringify(products));
+                }
+                if (typeof data.storeWhatsApp === 'string' && data.storeWhatsApp.trim()) {
+                    storeWhatsApp = data.storeWhatsApp.trim();
+                    localStorage.setItem('hyo_store_whatsapp', storeWhatsApp);
                 }
 
-                ['view-pos', 'view-orders', 'view-catalog', 'view-customers', 'view-cashier'].forEach(id => {
-                    document.getElementById(id)?.classList.add('hidden');
-                });
-                clientStoreView?.classList.remove('hidden');
+                renderCategories();
+                renderProducts();
+                renderCatalogTable();
+                if (isClientOnlyMode) {
+                    renderClientCategories();
+                    renderClientProducts();
+                }
+            } catch (e) {}
+        }
 
-                const preClient = urlParams.get('cliente');
-                const prePhone = urlParams.get('cel');
-                if (preClient) {
-                    document.getElementById('client-order-name').value = preClient;
-                    const chip = document.getElementById('client-welcome-chip');
-                    if (chip) {
-                        chip.textContent = `Hola, ${preClient}`;
-                        chip.classList.remove('hidden');
+        async function pushClientOrderToCloud(order) {
+            if (!firebaseDbUrl) return;
+            try {
+                await fetch(`${firebaseDbUrl}/ventas_hyo_orders/${encodeURIComponent(order.id)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(order)
+                });
+            } catch (e) {}
+        }
+
+        async function pullIncomingOrdersFromCloud() {
+            if (!firebaseDbUrl || isClientOnlyMode) return;
+            try {
+                const res = await fetch(`${firebaseDbUrl}/ventas_hyo_orders.json`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || typeof data !== 'object') return;
+
+                let added = 0;
+                Object.values(data).forEach(remoteOrder => {
+                    if (remoteOrder && remoteOrder.id && !orders.some(o => o.id === remoteOrder.id)) {
+                        orders.unshift(remoteOrder);
+                        const cleanName = (remoteOrder.customer || '').replace(/\(Catálogo\)/gi, '').trim();
+                        upsertCustomerRecord(cleanName, remoteOrder.customerPhone || '', remoteOrder);
+                        added++;
                     }
-                }
-                if (prePhone) {
-                    document.getElementById('client-order-phone').value = prePhone;
-                }
-
-                renderClientCategories();
-                renderClientProducts();
-                renderClientCart();
-                renderClientHistory();
-            } else {
-                desktopNav?.classList.add('md:flex');
-                mobileNav?.classList.remove('hidden');
-                adminActions?.classList.remove('hidden');
-                previewExit?.classList.add('hidden');
-                previewExit?.classList.remove('flex');
-                clientBadge?.classList.add('hidden');
-                clientStoreView?.classList.add('hidden');
-                document.getElementById('client-mobile-fab')?.classList.add('hidden');
-                if (subtitle) subtitle.textContent = 'App móvil de ventas rápidas, unidades y pedidos';
-                posView?.classList.remove('hidden');
-                switchTab('pos');
-            }
-            lucide.createIcons();
-        }
-
-        function enterClientCatalogPreview() {
-            isClientOnlyMode = true;
-            isPreviewFromAdmin = true;
-            applyInterfaceMode();
-            showToast('Vista previa del catálogo para clientes');
-        }
-
-        function exitClientCatalogPreview() {
-            isClientOnlyMode = false;
-            isPreviewFromAdmin = false;
-            applyInterfaceMode();
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            setupPWA();
-            renderCategories();
-            renderProducts();
-            renderDraftTabs();
-            renderCart();
-            renderOrders();
-            renderCatalogTable();
-            renderCustomers();
-            renderCashier();
-            applyInterfaceMode();
-            lucide.createIcons();
-        });
-
-        // =====================================================================
-        // LÓGICA DEL CATÁLOGO INTERACTIVO DEL CLIENTE
-        // =====================================================================
-        function renderClientCategories() {
-            const allCats = ['Todos', ...categories];
-            const container = document.getElementById('client-category-filters');
-            if (!container) return;
-
-            container.innerHTML = allCats.map(cat => {
-                const isActive = cat === clientSelectedCategory;
-                const count = cat === 'Todos' ? products.length : products.filter(p => p.category === cat).length;
-                return `
-                    <button type="button" onclick="selectClientCategory('${cat}')" 
-                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                            isActive 
-                            ? 'bg-blue-600 text-white shadow-2xs' 
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
-                        }">
-                        <span>${cat}</span>
-                        <span class="text-[10px] px-1.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${count}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectClientCategory(cat) {
-            clientSelectedCategory = cat;
-            renderClientCategories();
-            renderClientProducts();
-        }
-
-        function renderClientProducts() {
-            const search = (document.getElementById('client-search-input')?.value || '').toLowerCase();
-            const grid = document.getElementById('client-products-grid');
-            if (!grid) return;
-
-            const filtered = products.filter(p => {
-                const matchesCat = clientSelectedCategory === 'Todos' || p.category === clientSelectedCategory;
-                const matchesSearch = p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
-                return matchesCat && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-8 text-center">
-                        <p class="text-xs font-semibold text-slate-600">No se encontraron productos</p>
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(prod => {
-                const inCart = clientCart.filter(i => i.productId === prod.id).reduce((s, i) => s + i.quantity, 0);
-                return `
-                <div class="group bg-white border ${inCart > 0 ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-slate-200/90 hover:border-blue-400'} rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
-                    <div>
-                        <div class="relative w-full h-28 sm:h-32 bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center p-2">
-                            ${prod.image 
-                                ? `<img src="${prod.image}" alt="${prod.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">`
-                                : `<div class="w-11 h-11 rounded-2xl bg-slate-50 shadow-2xs border border-slate-200/70 flex items-center justify-center text-blue-600/80">
-                                       <i data-lucide="package" class="w-5 h-5"></i>
-                                   </div>`
-                            }
-                            <span class="absolute top-2 left-2 text-[10px] font-semibold text-slate-600 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md border border-slate-200/70">
-                                ${prod.category}
-                            </span>
-                            ${inCart > 0 ? `
-                                <span class="absolute top-2 right-2 text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full shadow-xs">
-                                    ${inCart} elegido(s)
-                                </span>
-                            ` : ''}
-                        </div>
-                        <div class="px-3 pt-2.5 pb-2">
-                            <h3 class="font-bold text-slate-800 text-xs sm:text-[13px] leading-snug line-clamp-2 min-h-[2.1rem]">
-                                ${prod.name}
-                            </h3>
-                        </div>
-                    </div>
-
-                    <div class="px-2.5 pb-2.5 space-y-1.5">
-                        <button type="button" onclick="addToClientCart(${prod.id}, 'unid')" 
-                            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-600 border border-slate-200/80 hover:border-blue-600 transition-all group/btn active:scale-[0.98]">
-                            <div class="text-left">
-                                <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Unidad</span>
-                                <span class="text-[10px] text-slate-400 group-hover/btn:text-blue-100">Disp: ${prod.unitStock}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.unitPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-blue-100 group-hover/btn:bg-white/20 text-blue-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
-                            </div>
-                        </button>
-
-                        <button type="button" onclick="addToClientCart(${prod.id}, 'paq')" 
-                            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-600 border border-slate-200/80 hover:border-indigo-600 transition-all group/btn active:scale-[0.98]">
-                            <div class="text-left">
-                                <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Paquete</span>
-                                <span class="text-[10px] text-slate-400 group-hover/btn:text-indigo-100">Disp: ${prod.packStock}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.packPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-indigo-100 group-hover/btn:bg-white/20 text-indigo-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
-                            </div>
-                        </button>
-                    </div>
-                </div>
-            `}).join('');
-
-            lucide.createIcons();
-        }
-
-        function addToClientCart(productId, unit = 'unid') {
-            triggerHaptic(18);
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-
-            const price = unit === 'paq' ? product.packPrice : product.unitPrice;
-            const existing = clientCart.find(i => i.productId === productId && i.unit === unit);
-            if (existing) {
-                existing.quantity += 1;
-            } else {
-                clientCart.push({
-                    uid: Date.now() + Math.random(),
-                    productId: product.id,
-                    name: product.name,
-                    category: product.category,
-                    price,
-                    unit,
-                    quantity: 1
                 });
-            }
-            renderClientCart();
-            renderClientProducts();
-        }
 
-        function stepClientItemQty(uid, delta) {
-            triggerHaptic(12);
-            const item = clientCart.find(i => i.uid === uid);
-            if (!item) return;
-            const next = item.quantity + delta;
-            if (next <= 0) {
-                clientCart = clientCart.filter(i => i.uid !== uid);
-            } else {
-                item.quantity = next;
-            }
-            renderClientCart();
-            renderClientProducts();
-        }
-
-        function removeClientItem(uid) {
-            clientCart = clientCart.filter(i => i.uid !== uid);
-            renderClientCart();
-            renderClientProducts();
-        }
-
-        function clearClientCart() {
-            clientCart = [];
-            renderClientCart();
-            renderClientProducts();
-        }
-
-        function renderClientCart() {
-            const container = document.getElementById('client-cart-items');
-            const countEl = document.getElementById('client-cart-count');
-            const totalEl = document.getElementById('client-cart-total');
-            const submitBtn = document.getElementById('client-submit-order-btn');
-            const waBtn = document.getElementById('client-whatsapp-order-btn');
-            const fab = document.getElementById('client-mobile-fab');
-
-            if (!container) return;
-            countEl.textContent = clientCart.length;
-
-            if (clientCart.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 text-slate-400">
-                        <div class="w-10 h-10 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-2">
-                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                        </div>
-                        <p class="text-xs font-semibold text-slate-600">Aún no agregas productos</p>
-                        <p class="text-[11px] mt-0.5">Toca Unidad o Paquete en los productos para armar tu pedido</p>
-                    </div>
-                `;
-                totalEl.textContent = 'S/ 0.00';
-                submitBtn.disabled = true;
-                waBtn.disabled = true;
-                fab?.classList.add('hidden');
-                lucide.createIcons();
-                return;
-            }
-
-            submitBtn.disabled = false;
-            waBtn.disabled = false;
-            let total = 0;
-
-            container.innerHTML = clientCart.map(item => {
-                const sub = item.price * item.quantity;
-                total += sub;
-                return `
-                    <div class="bg-white border border-slate-200/90 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0 flex-1">
-                            <p class="font-bold text-slate-800 truncate">${item.name}</p>
-                            <p class="text-[11px] text-slate-500">${item.unit === 'paq' ? 'Paquete' : 'Unidad'} • S/ ${item.price.toFixed(2)}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <div class="flex items-center bg-slate-100 rounded-lg overflow-hidden">
-                                <button type="button" onclick="stepClientItemQty(${item.uid}, -1)" class="w-6 h-6 font-bold text-slate-600 hover:bg-slate-200">-</button>
-                                <span class="px-2 font-bold text-slate-800">${item.quantity}</span>
-                                <button type="button" onclick="stepClientItemQty(${item.uid}, 1)" class="w-6 h-6 font-bold text-slate-600 hover:bg-slate-200">+</button>
-                            </div>
-                            <span class="font-extrabold text-slate-900 w-16 text-right">S/ ${sub.toFixed(2)}</span>
-                            <button type="button" onclick="removeClientItem(${item.uid})" class="p-1 text-slate-400 hover:text-rose-600">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            totalEl.textContent = `S/ ${total.toFixed(2)}`;
-            if (isClientOnlyMode && fab) {
-                fab.classList.remove('hidden');
-                document.getElementById('client-fab-count').textContent = clientCart.length;
-                document.getElementById('client-fab-total').textContent = `S/ ${total.toFixed(2)}`;
-            }
-            lucide.createIcons();
-        }
-
-        function buildClientOrderObject() {
-            const nameInput = document.getElementById('client-order-name');
-            const customerName = nameInput.value.trim();
-            if (!customerName) {
-                nameInput.focus();
-                showToast('Por favor ingresa tu nombre para el pedido');
-                return null;
-            }
-            const customerPhone = document.getElementById('client-order-phone').value.trim();
-            const orderType = document.getElementById('client-order-type').value;
-            const paymentMethod = document.getElementById('client-order-payment').value;
-            const total = clientCart.reduce((s, i) => s + (i.price * i.quantity), 0);
-
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + 
-                            now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
-
-            return {
-                id: generateCustomOrderId(customerName, customerPhone),
-                date: dateStr,
-                customer: `${customerName} (Catálogo)`,
-                customerPhone,
-                orderType,
-                paymentMethod,
-                status: 'Pendiente',
-                items: JSON.parse(JSON.stringify(clientCart)),
-                total,
-                paid: 0,
-                change: 0
-            };
-        }
-
-        function saveClientPersonalOrder(order) {
-            if (!clientSavedOrders.some(o => o.id === order.id)) {
-                clientSavedOrders.unshift(JSON.parse(JSON.stringify(order)));
-            }
-            renderClientHistory();
-        }
-
-        function renderClientHistory() {
-            const container = document.getElementById('client-orders-history');
-            const countEl = document.getElementById('client-history-count');
-            if (!container || !countEl) return;
-
-            const currentPhone = (document.getElementById('client-order-phone')?.value || '').replace(/\D/g, '');
-            const currentName = (document.getElementById('client-order-name')?.value || '').trim().toLowerCase();
-
-            const list = clientSavedOrders.filter(o => {
-                if (!currentPhone && !currentName) return true;
-                const oPhone = (o.customerPhone || '').replace(/\D/g, '');
-                const oName = (o.customer || '').replace(/\(Catálogo\)/gi, '').trim().toLowerCase();
-                return (currentPhone && oPhone === currentPhone) || (currentName && oName === currentName);
-            });
-
-            countEl.textContent = list.length;
-
-            if (list.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-6 text-slate-400">
-                        <p class="text-xs font-semibold text-slate-500">Aún no tienes pedidos guardados</p>
-                        <p class="text-[11px] mt-0.5">Tus pedidos enviados aparecerán aquí con su comprobante.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = list.map(o => `
-                <div class="bg-white border border-slate-200/80 rounded-xl p-3 text-xs space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-blue-600">#${o.id}</span>
-                        <span class="text-[10px] text-slate-400">${o.date}</span>
-                        <span class="font-extrabold text-slate-900">S/ ${o.total.toFixed(2)}</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 truncate">
-                        ${o.items.map(i => `${i.quantity} ${i.unit} ${i.name}`).join(', ')}
-                    </p>
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-                        <span class="text-[10px] font-semibold text-slate-500">${o.orderType} • ${o.paymentMethod}</span>
-                        <button type="button" onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="text-[11px] font-bold text-blue-600 hover:underline">
-                            Ver comprobante
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function submitClientOrderToSystem() {
-            const newOrder = buildClientOrderObject();
-            if (!newOrder) return;
-
-            triggerHaptic(35);
-            orders.unshift(newOrder);
-            saveClientPersonalOrder(newOrder);
-            const cleanName = document.getElementById('client-order-name').value.trim();
-            upsertCustomerRecord(cleanName, newOrder.customerPhone, newOrder);
-            saveToStorage();
-            renderOrders();
-            renderCustomers();
-
-            showReceipt(newOrder);
-            clearClientCart();
-            showToast(`¡Pedido #${newOrder.id} enviado y guardado!`);
-        }
-
-        function sendClientOrderWhatsApp() {
-            const newOrder = buildClientOrderObject();
-            if (!newOrder) return;
-
-            triggerHaptic(35);
-            orders.unshift(newOrder);
-            saveClientPersonalOrder(newOrder);
-            const cleanName = document.getElementById('client-order-name').value.trim();
-            upsertCustomerRecord(cleanName, newOrder.customerPhone, newOrder);
-            saveToStorage();
-            renderOrders();
-            renderCustomers();
-
-            const msg = [
-                `*NUEVO PEDIDO - VENTAS RÁPIDAS HYO*`,
-                `Pedido: *#${newOrder.id}*`,
-                `Cliente: ${cleanName}`,
-                ...(newOrder.customerPhone ? [`Celular: ${newOrder.customerPhone}`] : []),
-                `Modalidad: ${newOrder.orderType}`,
-                `Pago: ${newOrder.paymentMethod}`,
-                `------------------------------`,
-                ...newOrder.items.map(i => `• ${i.quantity} ${i.unit} x ${i.name} = S/ ${(i.price * i.quantity).toFixed(2)}`),
-                `------------------------------`,
-                `*TOTAL A PAGAR: S/ ${newOrder.total.toFixed(2)}*`
-            ].join('\n');
-
-            clearClientCart();
-            const cleanWa = (storeWhatsApp || '').replace(/\D/g, '');
-            const waTarget = cleanWa.length === 9 ? `51${cleanWa}` : cleanWa;
-            const waUrl = waTarget
-                ? `https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`
-                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(waUrl, '_blank');
-        }
-
-        // =====================================================================
-        // NAVEGACIÓN Y FUNCIONES ADMINISTRATIVAS (POS)
-        // =====================================================================
-        function switchTab(tab) {
-            if (isClientOnlyMode) return;
-            triggerHaptic(12);
-            const views = ['pos', 'orders', 'catalog', 'customers', 'cashier'];
-            views.forEach(v => {
-                const viewEl = document.getElementById(`view-${v}`);
-                const tabEl = document.getElementById(`tab-${v}`);
-                const mTabEl = document.getElementById(`m-tab-${v}`);
-                if (v === tab) {
-                    viewEl.classList.remove('hidden');
-                    if (tabEl) tabEl.className = "nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-blue-600 shadow-xs";
-                    if (mTabEl) mTabEl.className = "flex flex-col items-center py-1 text-[11px] font-semibold text-blue-600 relative";
-                } else {
-                    viewEl.classList.add('hidden');
-                    if (tabEl) tabEl.className = "nav-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
-                    if (mTabEl) mTabEl.className = "flex flex-col items-center py-1 text-[11px] font-medium text-slate-500 relative";
+                if (added > 0) {
+                    localStorage.setItem('hyo_orders', JSON.stringify(orders));
+                    localStorage.setItem('hyo_customers', JSON.stringify(customers));
+                    renderOrders();
+                    renderCustomers();
+                    showToast(`¡${added} nuevo(s) pedido(s) recibido(s) desde el catálogo!`);
                 }
-            });
-
-            const fab = document.getElementById('mobile-cart-fab');
-            if (fab) {
-                if (tab === 'pos' && getActiveDraft().items.length > 0) fab.classList.remove('hidden');
-                else fab.classList.add('hidden');
-            }
-
-            if (tab === 'orders') renderOrders();
-            if (tab === 'catalog') renderCatalogTable();
-            if (tab === 'customers') renderCustomers();
-            if (tab === 'cashier') renderCashier();
+            } catch (e) {}
         }
 
-        function renderCategories() {
-            const allCats = ['Todos', ...categories];
-            const container = document.getElementById('category-filters');
-            if (!container) return;
-
-            container.innerHTML = allCats.map(cat => {
-                const isActive = cat === selectedCategory;
-                const count = cat === 'Todos' ? products.length : products.filter(p => p.category === cat).length;
-
-                return `
-                    <button onclick="selectCategory('${cat}')" 
-                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                            isActive 
-                            ? 'bg-blue-600 text-white shadow-2xs' 
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
-                        }">
-                        <span>${cat}</span>
-                        <span class="text-[10px] px-1.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${count}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectCategory(cat) {
-            selectedCategory = cat;
-            renderCategories();
-            renderProducts();
-        }
-
-        function renderProducts() {
-            const search = (document.getElementById('search-input')?.value || '').toLowerCase();
-            const grid = document.getElementById('products-grid');
-            if (!grid) return;
-
-            const filtered = products.filter(p => {
-                const matchesCat = selectedCategory === 'Todos' || p.category === selectedCategory;
-                const matchesSearch = p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
-                return matchesCat && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-8 text-center">
-                        <p class="text-xs font-semibold text-slate-600">No se encontraron productos</p>
-                        <p class="text-[11px] text-slate-400 mt-1">Intenta con otro término o selecciona otra categoría.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(prod => {
-                const draft = getActiveDraft();
-                const inCartUnit = draft.items.filter(i => i.productId === prod.id && i.unit === 'unid').reduce((s, i) => s + i.quantity, 0);
-                const inCartPack = draft.items.filter(i => i.productId === prod.id && i.unit === 'paq').reduce((s, i) => s + i.quantity, 0);
-                const totalInCart = inCartUnit + inCartPack;
-
-                return `
-                <div class="group bg-white border ${totalInCart > 0 ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-slate-200/90 hover:border-blue-400'} rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
-                    <div>
-                        <div class="relative w-full h-28 sm:h-32 bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center p-2">
-                            ${prod.image 
-                                ? `<img src="${prod.image}" alt="${prod.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">`
-                                : `<div class="w-11 h-11 rounded-2xl bg-slate-50 shadow-2xs border border-slate-200/70 flex items-center justify-center text-blue-600/80">
-                                       <i data-lucide="package" class="w-5 h-5"></i>
-                                   </div>`
-                            }
-                            <span class="absolute top-2 left-2 text-[10px] font-semibold text-slate-600 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md border border-slate-200/70">
-                                ${prod.category}
-                            </span>
-                            ${totalInCart > 0 ? `
-                                <span class="absolute top-2 right-2 text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full shadow-xs">
-                                    ${totalInCart} en orden
-                                </span>
-                            ` : ''}
-                        </div>
-
-                        <div class="px-3 pt-2.5 pb-2">
-                            <h3 class="font-bold text-slate-800 text-xs sm:text-[13px] leading-snug line-clamp-2 min-h-[2.1rem]">
-                                ${prod.name}
-                            </h3>
-                        </div>
-                    </div>
-
-                    <div class="px-2.5 pb-2.5 space-y-1.5">
-                        <button type="button" onclick="addToCart(${prod.id}, 'unid')" 
-                            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-600 border border-slate-200/80 hover:border-blue-600 transition-all group/btn active:scale-[0.98]">
-                            <div class="text-left">
-                                <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Unidad</span>
-                                <span class="text-[10px] text-slate-400 group-hover/btn:text-blue-100">Disp: ${prod.unitStock}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.unitPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-blue-100 group-hover/btn:bg-white/20 text-blue-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
-                            </div>
-                        </button>
-
-                        <button type="button" onclick="addToCart(${prod.id}, 'paq')" 
-                            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-600 border border-slate-200/80 hover:border-indigo-600 transition-all group/btn active:scale-[0.98]">
-                            <div class="text-left">
-                                <span class="block text-[11px] font-bold text-slate-700 group-hover/btn:text-white leading-tight">Paquete</span>
-                                <span class="text-[10px] text-slate-400 group-hover/btn:text-indigo-100">Disp: ${prod.packStock}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-extrabold text-slate-900 group-hover/btn:text-white">S/ ${prod.packPrice.toFixed(2)}</span>
-                                <span class="w-5 h-5 rounded-lg bg-indigo-100 group-hover/btn:bg-white/20 text-indigo-600 group-hover/btn:text-white flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
-                            </div>
-                        </button>
-                    </div>
-                </div>
-            `}).join('');
-
-            lucide.createIcons();
-        }
-
-        function renderDraftTabs() {
-            const container = document.getElementById('active-orders-tabs');
-            if (!container) return;
-            container.innerHTML = drafts.map(d => {
-                const isActive = d.id === activeDraftId;
-                return `
-                    <button onclick="switchDraft(${d.id})" 
-                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                            isActive 
-                            ? 'bg-blue-600 text-white shadow-2xs' 
-                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-                        }">
-                        <span>${d.customer ? d.customer : d.label}</span>
-                        ${d.items.length > 0 ? `<span class="px-1.5 rounded-full text-[10px] ${isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'}">${d.items.length}</span>` : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function createNewDraftOrder() {
-            const newId = Date.now();
-            drafts.push({
-                id: newId,
-                label: `Orden #${drafts.length + 1}`,
-                customer: '',
-                customerPhone: '',
-                orderType: 'Local',
-                paymentMethod: 'Efectivo',
-                items: []
-            });
-            activeDraftId = newId;
-            syncDraftUI();
-            showToast('Nueva orden abierta');
-        }
-
-        function switchDraft(id) {
-            activeDraftId = id;
-            syncDraftUI();
-        }
-
-        function syncDraftUI() {
-            const draft = getActiveDraft();
-            document.getElementById('customer-name').value = draft.customer || '';
-            document.getElementById('customer-phone').value = draft.customerPhone || '';
-            document.getElementById('order-type').value = draft.orderType;
-            document.getElementById('amount-paid').value = '';
-            selectPaymentMethod(draft.paymentMethod, false);
-            renderDraftTabs();
-            renderCart();
-        }
-
-        function handleCustomerNameInput(val) {
-            updateDraftField('customer', val);
-            const matched = customers.find(c => c.name.toLowerCase() === val.trim().toLowerCase());
-            if (matched && matched.phone) {
-                document.getElementById('customer-phone').value = matched.phone;
-                updateDraftField('customerPhone', matched.phone);
+        function startCloudPolling() {
+            if (cloudPollTimer) clearInterval(cloudPollTimer);
+            if (!firebaseDbUrl) return;
+            updateCloudStatusUI();
+            if (isClientOnlyMode) {
+                pullCatalogFromCloud();
+            } else {
+                pullIncomingOrdersFromCloud();
+                cloudPollTimer = setInterval(() => {
+                    pullIncomingOrdersFromCloud();
+                }, 12000);
             }
         }
 
@@ -2143,35 +1547,92 @@ html prueba
                         <p class="text-[11px] text-slate-500">${i.quantity} ${i.unit} x S/ ${i.price.toFixed(2)}</p>
                     </div>
                     <span class="font-bold text-slate-900">S/ ${(i.price * i.quantity).toFixed(2)}</span>
-                </div>
-            `).join('');
-
-            document.getElementById('receipt-total').textContent = `S/ ${order.total.toFixed(2)}`;
-
-            const modal = document.getElementById('receipt-modal');
+        function openAppGuideModal() {
+            document.getElementById('store-whatsapp-input').value = storeWhatsApp || '';
+            const fbInput = document.getElementById('firebase-db-url-input');
+            if (fbInput) fbInput.value = firebaseDbUrl || '';
+            updateCloudStatusUI();
+            const modal = document.getElementById('app-guide-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             lucide.createIcons();
         }
+        function getCatalogShareUrl(customerName = '', customerPhone = '') {
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('modo', 'cliente');
+            if (firebaseDbUrl) url.searchParams.set('db', firebaseDbUrl);
+            if (customerName) url.searchParams.set('cliente', customerName);
+            if (customerPhone) url.searchParams.set('cel', customerPhone);
+            return url.toString();
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            setupPWA();
+            updateCloudStatusUI();
+            startCloudPolling();
+            renderCategories();
+            renderProducts();
+            renderDraftTabs();
+            renderCart();
+            renderOrders();
+            renderCatalogTable();
+            renderCustomers();
+            renderCashier();
+            applyInterfaceMode();
+            lucide.createIcons();
+        });
+        async function submitClientOrderToSystem() {
+            const newOrder = buildClientOrderObject();
+            if (!newOrder) return;
 
-        function closeReceiptModal() {
-            const modal = document.getElementById('receipt-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            triggerHaptic(35);
+            orders.unshift(newOrder);
+            saveClientPersonalOrder(newOrder);
+            const cleanName = document.getElementById('client-order-name').value.trim();
+            upsertCustomerRecord(cleanName, newOrder.customerPhone, newOrder);
+            saveToStorage();
+            await pushClientOrderToCloud(newOrder);
+            renderOrders();
+            renderCustomers();
+
+            showReceipt(newOrder);
+            clearClientCart();
+            showToast(`¡Pedido #${newOrder.id} enviado y guardado!`);
         }
 
-        function filterOrders(status) {
-            orderStatusFilter = status;
-            document.querySelectorAll('.order-filter-btn').forEach(btn => {
-                const label = btn.textContent.trim();
-                const matches = (status === 'Todos' && label === 'Todos') ||
-                                (status === 'Pendiente' && label === 'Pendientes') ||
-                                (status === 'Pagado' && label === 'Pagados');
-                btn.className = matches
-                    ? "order-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs"
-                    : "order-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600";
-            });
+        async function sendClientOrderWhatsApp() {
+            const newOrder = buildClientOrderObject();
+            if (!newOrder) return;
+
+            triggerHaptic(35);
+            orders.unshift(newOrder);
+            saveClientPersonalOrder(newOrder);
+            const cleanName = document.getElementById('client-order-name').value.trim();
+            upsertCustomerRecord(cleanName, newOrder.customerPhone, newOrder);
+            saveToStorage();
+            await pushClientOrderToCloud(newOrder);
             renderOrders();
+            renderCustomers();
+
+            const msg = [
+                `*NUEVO PEDIDO - VENTAS RÁPIDAS HYO*`,
+                `Pedido: *#${newOrder.id}*`,
+                `Cliente: ${cleanName}`,
+                ...(newOrder.customerPhone ? [`Celular: ${newOrder.customerPhone}`] : []),
+                `Modalidad: ${newOrder.orderType}`,
+                `Pago: ${newOrder.paymentMethod}`,
+                `------------------------------`,
+                ...newOrder.items.map(i => `• ${i.quantity} ${i.unit} x ${i.name} = S/ ${(i.price * i.quantity).toFixed(2)}`),
+                `------------------------------`,
+                `*TOTAL A PAGAR: S/ ${newOrder.total.toFixed(2)}*`
+            ].join('\n');
+
+            clearClientCart();
+            const cleanWa = (storeWhatsApp || '').replace(/\D/g, '');
+            const waTarget = cleanWa.length === 9 ? `51${cleanWa}` : cleanWa;
+            const waUrl = waTarget
+                ? `https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
         }
 
         function renderOrders() {
@@ -2923,3 +2384,4 @@ html prueba
     </script>
 </body>
 </html>
+```
