@@ -72,6 +72,17 @@
                     <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Catálogo en línea y pedidos directos</p>
                 </div>
             </div>
+            <div>
+              <style>
+                @media (max-width: 767px) 
+                {
+                  #desktop-admin-nav 
+                  {
+                   display: none !important;
+                  }
+                }
+              </style>
+            </div>
 
             <!-- Navegación Central (Desktop - Solo Personal Autenticado) -->
             <nav id="desktop-admin-nav" class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
@@ -138,7 +149,7 @@
         </button>
         <button onclick="switchTab('orders')" id="m-tab-orders" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500 relative">
             <i data-lucide="clipboard-list" class="w-4 h-4 mb-0.5"></i>
-            <span>Pedidos 8</span>
+            <span>Pedidos </span>
             <span id="m-orders-badge" class="hidden absolute top-0.5 right-3 bg-amber-500 text-white text-[9px] font-bold px-1 rounded-full">0</span>
         </button>
         <button onclick="switchTab('catalog')" id="m-tab-catalog" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
