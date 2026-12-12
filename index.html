@@ -69,34 +69,7 @@
                 </div>
             </div>
 
-            <!-- Navegación Central (Desktop - Solo Personal Autenticado) -->
-            <nav id="desktop-admin-nav" class="hidden items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
-                <button onclick="switchTab('pos')" id="tab-pos" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-blue-600 shadow-xs">
-                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-                    <span>Vender</span>
-                </button>
-                <button onclick="switchTab('orders')" id="tab-orders" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-                    <span>Pedidos</span>
-                    <span id="orders-badge" class="hidden bg-amber-100 text-amber-700 text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
-                </button>
-                <button onclick="switchTab('catalog')" id="tab-catalog" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i data-lucide="package" class="w-3.5 h-3.5"></i>
-                    <span>Productos</span>
-                </button>
-                <button onclick="switchTab('customers')" id="tab-customers" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                    <span>Clientes</span>
-                </button>
-                <button onclick="switchTab('cashier')" id="tab-cashier" class="nav-tab admin-only-el flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
-                    <span>Resumen</span>
-                </button>
-                <button onclick="switchTab('team')" id="tab-team" class="nav-tab admin-only-el flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                    <span>Equipo</span>
-                </button>
-            </nav>
+            
 
             <!-- Acciones Derecha -->
             <div class="flex items-center gap-1.5">
@@ -133,7 +106,7 @@
         </button>
         <button onclick="switchTab('orders')" id="m-tab-orders" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500 relative">
             <i data-lucide="clipboard-list" class="w-4 h-4 mb-0.5"></i>
-            <span>Pedidos 8</span>
+            <span>Pedidos </span>
             <span id="m-orders-badge" class="hidden absolute top-0.5 right-3 bg-amber-500 text-white text-[9px] font-bold px-1 rounded-full">0</span>
         </button>
         <button onclick="switchTab('catalog')" id="m-tab-catalog" class="flex flex-col items-center py-1 text-[11px] font-medium text-slate-500">
