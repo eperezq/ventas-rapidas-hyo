@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -20,10 +21,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons (con respaldo seguro en JS si el CDN falla) -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- QRious para generar código QR del catálogo -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-    <!-- PDF.js para leer archivos PDF directamente en el navegador -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <!-- Firebase App & Auth Compat (opcional para inicio de sesión Google Gmail) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -39,9 +36,6 @@
                     }
                 }
             };
-        }
-        if (window.pdfjsLib) {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
     </script>
     <style>
@@ -64,7 +58,7 @@
     <!-- NAVBAR PRINCIPAL -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-            <!-- Logo e Identidad con SVG inline crítico + 5 toques secretos -->
+            <!-- Logo e Identidad con SVG inline crítico (nunca falla en WebView/móvil) + 5 toques secretos -->
             <div id="brand-logo-trigger" onclick="handleBrandSecretTap()" class="flex items-center gap-2.5 min-w-0 cursor-pointer select-none">
                 <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
@@ -394,28 +388,19 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- VISTA 3: PRODUCTOS, QR CATÁLOGO Y TABLA DESDE PDF                 -->
+        <!-- VISTA 3: PRODUCTOS Y CATEGORÍAS                                   -->
         <!-- ================================================================= -->
         <div id="view-catalog" class="hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Catálogo de Productos y Categorías</h2>
-                    <p class="text-xs text-slate-500">Administra tus productos, comparte el QR del catálogo o importa tablas desde PDF</p>
+                    <p class="text-xs text-slate-500">Administra tus productos por unidad y paquete</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="openCatalogQrModal()" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold rounded-xl text-xs flex items-center gap-1.5">
-                        <i data-lucide="qr-code" class="w-4 h-4"></i>
-                        <span>QR Catálogo</span>
-                    </button>
                     <button type="button" onclick="shareCatalogLinkNative()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                         <span>Compartir Catálogo</span>
                     </button>
-                    <label class="admin-only-el px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-colors">
-                        <i data-lucide="file-text" class="w-4 h-4 text-amber-600"></i>
-                        <span>Agregar PDF</span>
-                        <input type="file" id="catalog-pdf-input" accept="application/pdf,.pdf" onchange="handleCatalogPdfUpload(event)" class="hidden">
-                    </label>
                     <button type="button" onclick="openCategoryModal()" class="admin-only-el px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
                         <span>Categoría</span>
@@ -424,39 +409,6 @@
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Nuevo Producto</span>
                     </button>
-                </div>
-            </div>
-
-            <!-- SECCIÓN TABLA EXTRAÍDA DESDE PDF (EDITABLE Y CON ELIMINACIÓN DE FILAS) -->
-            <div id="pdf-extracted-section" class="hidden bg-white border border-amber-200/90 rounded-2xl overflow-hidden shadow-2xs">
-                <div class="px-4 py-3 bg-amber-50/80 border-b border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h3 class="text-xs font-bold text-slate-900 truncate">
-                                Contenido extraído de PDF: <span id="pdf-doc-filename" class="text-amber-800">-</span>
-                            </h3>
-                            <p class="text-[11px] text-slate-500">Haz clic en cualquier celda para editar su texto o elimina las filas que no necesites</p>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="addBlankPdfRow()" class="px-2.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold rounded-xl text-xs flex items-center gap-1">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Agregar Fila</span>
-                        </button>
-                        <button type="button" onclick="clearPdfTableData()" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold rounded-xl text-xs flex items-center gap-1">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            <span>Limpiar PDF</span>
-                        </button>
-                    </div>
-                </div>
-                <div class="overflow-x-auto max-h-[380px]">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead id="pdf-extracted-thead" class="bg-slate-50 border-b border-slate-200/80 text-slate-600 font-semibold sticky top-0"></thead>
-                        <tbody id="pdf-extracted-tbody" class="divide-y divide-slate-100"></tbody>
-                    </table>
                 </div>
             </div>
 
@@ -761,44 +713,6 @@
     <!-- MODALES                                                               -->
     <!-- ===================================================================== -->
 
-    <!-- MODAL QR SOLO VISTA CATÁLOGO -->
-    <div id="catalog-qr-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                        <i data-lucide="qr-code" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-900">QR Solo Vista Catálogo</h3>
-                        <p class="text-[11px] text-slate-500">Abre directo el catálogo público para clientes</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeCatalogQrModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="flex flex-col items-center justify-center bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3">
-                <div class="bg-white p-3 rounded-2xl shadow-xs border border-slate-200/70">
-                    <canvas id="catalog-qr-canvas" class="w-48 h-48 block"></canvas>
-                </div>
-                <p id="catalog-qr-url-text" class="text-[10px] text-slate-500 break-all text-center font-mono bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70 w-full"></p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="downloadCatalogQrPng()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    <span>Descargar QR</span>
-                </button>
-                <button type="button" onclick="copyCatalogOnlyLink()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    <span>Copiar Link</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- MODAL ACCESO EQUIPO (DISCRETO: ?acceso=equipo, 5 TOQUES EN LOGO O CTRL+SHIFT+L) -->
     <div id="staff-login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
@@ -924,17 +838,13 @@
                         </button>
                     </div>
                     <div class="pt-1 flex gap-2">
-                        <button type="button" onclick="openCatalogQrModal()" class="flex-1 py-2 px-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold rounded-xl text-[11px] flex items-center justify-center gap-1">
-                            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
-                            <span>Ver QR Catálogo</span>
-                        </button>
-                        <button type="button" onclick="copyCatalogOnlyLink()" class="flex-1 py-2 px-2.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold rounded-xl text-[11px] flex items-center justify-center gap-1">
+                        <button type="button" onclick="copyCatalogLink()" class="flex-1 py-2 px-2.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold rounded-xl text-[11px] flex items-center justify-center gap-1">
                             <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                            <span>Copiar Link</span>
+                            <span>Copiar Link Catálogo</span>
                         </button>
                         <button type="button" onclick="shareCatalogLinkNative()" class="flex-1 py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-[11px] flex items-center justify-center gap-1">
                             <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                            <span>Compartir</span>
+                            <span>Compartir Link</span>
                         </button>
                     </div>
                 </div>
@@ -1224,7 +1134,9 @@
                 if (window.lucide && typeof window.lucide.createIcons === 'function') {
                     window.lucide.createIcons();
                 }
-            } catch (e) {}
+            } catch (e) {
+                // Evita que un fallo en CDN/SVG interrumpa la renderización del catálogo
+            }
         }
 
         function safeParseJSON(key, fallback) {
@@ -1686,7 +1598,6 @@
         let orders = safeParseJSON('hyo_orders', sampleOrders);
         let clientSavedOrders = safeParseJSON('hyo_client_orders', [sampleOrders[0]]);
         let customers = safeParseJSON('hyo_customers', sampleCustomers);
-        let pdfExtractedData = safeParseJSON('hyo_pdf_table', { fileName: '', headers: [], rows: [] });
         let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '987654321';
         let cloudPollTimer = null;
 
@@ -1718,7 +1629,7 @@
 
         function getCurrentWeekBounds(dateObj = new Date()) {
             const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-            const day = d.getDay();
+            const day = d.getDay(); // 0=Dom ... 6=Sáb
             const diffToMonday = day === 0 ? -6 : 1 - day;
             const monday = new Date(d);
             monday.setDate(d.getDate() + diffToMonday);
@@ -1976,7 +1887,6 @@
             localStorage.setItem('hyo_orders', JSON.stringify(orders));
             localStorage.setItem('hyo_client_orders', JSON.stringify(clientSavedOrders));
             localStorage.setItem('hyo_customers', JSON.stringify(customers));
-            localStorage.setItem('hyo_pdf_table', JSON.stringify(pdfExtractedData));
             localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
             localStorage.setItem('hyo_daily_tracker', JSON.stringify(dailyTrackerState));
             localStorage.setItem('hyo_daily_history', JSON.stringify(dailyEarningsHistory));
@@ -2218,68 +2128,14 @@
         }
 
         // =====================================================================
-        // ENLACES Y CÓDIGO QR PARA COMPARTIR SOLO VISTA CATÁLOGO
+        // ENLACES PARA COMPARTIR EL CATÁLOGO PÚBLICO
         // =====================================================================
         function getCatalogShareUrl(customerName = '', customerPhone = '') {
             const url = new URL(window.location.href.split('?')[0]);
-            url.searchParams.set('modo', 'cliente');
             if (firebaseDbUrl) url.searchParams.set('db', firebaseDbUrl);
             if (customerName) url.searchParams.set('cliente', customerName);
             if (customerPhone) url.searchParams.set('cel', customerPhone);
             return url.toString();
-        }
-
-        function openCatalogQrModal() {
-            const link = getCatalogShareUrl();
-            const urlTextEl = document.getElementById('catalog-qr-url-text');
-            if (urlTextEl) urlTextEl.textContent = link;
-
-            const canvas = document.getElementById('catalog-qr-canvas');
-            if (canvas && window.QRious) {
-                new window.QRious({
-                    element: canvas,
-                    value: link,
-                    size: 260,
-                    level: 'M',
-                    background: '#ffffff',
-                    foreground: '#0f172a'
-                });
-            }
-
-            const modal = document.getElementById('catalog-qr-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            safeCreateIcons();
-        }
-
-        function closeCatalogQrModal() {
-            const modal = document.getElementById('catalog-qr-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function downloadCatalogQrPng() {
-            const canvas = document.getElementById('catalog-qr-canvas');
-            if (!canvas) return;
-            const a = document.createElement('a');
-            a.href = canvas.toDataURL('image/png');
-            a.download = 'QR_Catalogo_Ventas_HYO.png';
-            a.click();
-            showToast('Imagen QR descargada');
-        }
-
-        function copyCatalogOnlyLink() {
-            const link = getCatalogShareUrl();
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(link).catch(() => {});
-            }
-            const textarea = document.createElement('textarea');
-            textarea.value = link;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(textarea);
-            showToast('Enlace solo vista catálogo copiado');
         }
 
         function saveStoreWhatsApp() {
@@ -2291,7 +2147,17 @@
         }
 
         function copyCatalogLink() {
-            copyCatalogOnlyLink();
+            const link = getCatalogShareUrl();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(link).catch(() => {});
+            }
+            const textarea = document.createElement('textarea');
+            textarea.value = link;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(textarea);
+            showToast('Enlace del catálogo copiado');
         }
 
         async function shareCatalogLinkNative() {
@@ -2317,242 +2183,6 @@
                 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`
                 : `https://wa.me/?text=${encodeURIComponent(message)}`;
             window.open(waUrl, '_blank', 'noopener,noreferrer');
-        }
-
-        // =====================================================================
-        // EXTRACCIÓN DE PDF Y TABLA EDITABLE EN PRODUCTOS
-        // =====================================================================
-        async function handleCatalogPdfUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            if (!window.pdfjsLib) {
-                showToast('El lector PDF aún está cargando, intenta de nuevo en un segundo');
-                event.target.value = '';
-                return;
-            }
-
-            showToast('Leyendo contenido del PDF...');
-
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                const extractedRows = [];
-
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const textContent = await page.getTextContent();
-
-                    // Agrupar fragmentos por coordenada Y (líneas visuales de tabla)
-                    const lineGroups = [];
-                    textContent.items.forEach(item => {
-                        const str = (item.str || '').trim();
-                        if (!str) return;
-                        const y = item.transform[5];
-                        const x = item.transform[4];
-
-                        let group = lineGroups.find(g => Math.abs(g.y - y) < 5);
-                        if (!group) {
-                            group = { y, items: [] };
-                            lineGroups.push(group);
-                        }
-                        group.items.push({ x, str });
-                    });
-
-                    // Ordenar de arriba hacia abajo
-                    lineGroups.sort((a, b) => b.y - a.y);
-
-                    lineGroups.forEach(group => {
-                        // Ordenar columnas de izquierda a derecha
-                        group.items.sort((a, b) => a.x - b.x);
-                        const cells = [];
-                        let currentCell = '';
-                        let lastEndX = null;
-
-                        group.items.forEach(part => {
-                            if (lastEndX !== null && (part.x - lastEndX) > 18) {
-                                cells.push(currentCell.trim());
-                                currentCell = part.str;
-                            } else {
-                                currentCell = currentCell ? `${currentCell} ${part.str}` : part.str;
-                            }
-                            lastEndX = part.x + (part.str.length * 4.5);
-                        });
-                        if (currentCell.trim()) cells.push(currentCell.trim());
-
-                        if (cells.length > 0) {
-                            // Si el PDF vino en una sola columna separada por múltiples espacios o tabs, dividir
-                            if (cells.length === 1 && /\s{2,}|\t/.test(cells[0])) {
-                                extractedRows.push(cells[0].split(/\s{2,}|\t/).map(s => s.trim()).filter(Boolean));
-                            } else {
-                                extractedRows.push(cells);
-                            }
-                        }
-                    });
-                }
-
-                if (extractedRows.length === 0) {
-                    showToast('No se encontró texto seleccionable en este PDF');
-                    event.target.value = '';
-                    return;
-                }
-
-                const maxCols = Math.min(8, Math.max(...extractedRows.map(r => r.length), 2));
-                const firstRow = extractedRows[0];
-                const headers = Array.from({ length: maxCols }, (_, idx) => firstRow[idx] || `Columna ${idx + 1}`);
-                const bodyRows = extractedRows.length > 1 ? extractedRows.slice(1) : [firstRow];
-
-                const normalizedRows = bodyRows.map((r, rIdx) => ({
-                    id: Date.now() + rIdx + Math.random(),
-                    cells: Array.from({ length: maxCols }, (_, cIdx) => r[cIdx] || '')
-                }));
-
-                pdfExtractedData = {
-                    fileName: file.name,
-                    headers,
-                    rows: normalizedRows
-                };
-
-                saveToStorage();
-                renderPdfExtractedTable();
-                showToast(`PDF "${file.name}" cargado (${normalizedRows.length} filas)`);
-            } catch (err) {
-                showToast('No se pudo leer el archivo PDF');
-            } finally {
-                event.target.value = '';
-            }
-        }
-
-        function renderPdfExtractedTable() {
-            const section = document.getElementById('pdf-extracted-section');
-            const fileNameEl = document.getElementById('pdf-doc-filename');
-            const thead = document.getElementById('pdf-extracted-thead');
-            const tbody = document.getElementById('pdf-extracted-tbody');
-
-            if (!section || !thead || !tbody) return;
-
-            if (!pdfExtractedData || !Array.isArray(pdfExtractedData.rows) || pdfExtractedData.rows.length === 0) {
-                section.classList.add('hidden');
-                return;
-            }
-
-            section.classList.remove('hidden');
-            if (fileNameEl) fileNameEl.textContent = pdfExtractedData.fileName || 'Documento PDF';
-
-            const headers = pdfExtractedData.headers || [];
-
-            thead.innerHTML = `
-                <tr>
-                    <th class="py-2.5 px-3 w-10 text-center text-slate-400">#</th>
-                    ${headers.map((h, colIdx) => `
-                        <th class="py-2 px-2">
-                            <input type="text" value="${escapeHtmlAttr(h)}"
-                                onchange="updatePdfHeaderCell(${colIdx}, this.value)"
-                                class="w-full px-2 py-1 bg-white border border-slate-200/80 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500">
-                        </th>
-                    `).join('')}
-                    <th class="py-2.5 px-3 text-right whitespace-nowrap">Acciones</th>
-                </tr>
-            `;
-
-            tbody.innerHTML = pdfExtractedData.rows.map((row, rowIdx) => `
-                <tr class="hover:bg-amber-50/30 transition-colors">
-                    <td class="py-2 px-3 text-center font-mono text-[11px] text-slate-400">${rowIdx + 1}</td>
-                    ${headers.map((_, colIdx) => `
-                        <td class="py-1.5 px-2 min-w-[120px]">
-                            <input type="text" value="${escapeHtmlAttr(row.cells[colIdx] || '')}"
-                                onchange="updatePdfBodyCell(${rowIdx}, ${colIdx}, this.value)"
-                                class="w-full px-2.5 py-1.5 bg-slate-50/70 hover:bg-white focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs text-slate-800 focus:outline-none transition-all">
-                        </td>
-                    `).join('')}
-                    <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
-                        <button type="button" onclick="importPdfRowAsProduct(${rowIdx})" title="Enviar esta fila al catálogo de productos"
-                            class="px-2 py-1 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-semibold rounded-lg text-[11px] transition-colors">
-                            + Producto
-                        </button>
-                        <button type="button" onclick="deletePdfRow(${rowIdx})" title="Eliminar fila"
-                            class="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-lg transition-colors align-middle">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-
-            safeCreateIcons();
-        }
-
-        function escapeHtmlAttr(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
-
-        function updatePdfHeaderCell(colIdx, newValue) {
-            if (!pdfExtractedData || !pdfExtractedData.headers) return;
-            pdfExtractedData.headers[colIdx] = newValue;
-            saveToStorage();
-        }
-
-        function updatePdfBodyCell(rowIdx, colIdx, newValue) {
-            if (!pdfExtractedData || !pdfExtractedData.rows[rowIdx]) return;
-            pdfExtractedData.rows[rowIdx].cells[colIdx] = newValue;
-            saveToStorage();
-        }
-
-        function deletePdfRow(rowIdx) {
-            if (!pdfExtractedData || !Array.isArray(pdfExtractedData.rows)) return;
-            pdfExtractedData.rows.splice(rowIdx, 1);
-            saveToStorage();
-            renderPdfExtractedTable();
-            showToast('Fila eliminada');
-        }
-
-        function addBlankPdfRow() {
-            if (!pdfExtractedData || !Array.isArray(pdfExtractedData.headers)) return;
-            pdfExtractedData.rows.push({
-                id: Date.now() + Math.random(),
-                cells: Array.from({ length: pdfExtractedData.headers.length }, () => '')
-            });
-            saveToStorage();
-            renderPdfExtractedTable();
-        }
-
-        function clearPdfTableData() {
-            pdfExtractedData = { fileName: '', headers: [], rows: [] };
-            saveToStorage();
-            renderPdfExtractedTable();
-            showToast('Tabla PDF limpiada');
-        }
-
-        function importPdfRowAsProduct(rowIdx) {
-            if (!isAdminRole()) return;
-            const row = pdfExtractedData?.rows?.[rowIdx];
-            if (!row) return;
-
-            const nonEmpty = row.cells.map(c => c.trim()).filter(Boolean);
-            if (nonEmpty.length === 0) {
-                showToast('La fila está vacía');
-                return;
-            }
-
-            // Detectar nombre (primer texto no numérico) y precios numéricos en la fila
-            const textParts = nonEmpty.filter(c => isNaN(parseFloat(c.replace(/[^0-9.-]/g, ''))));
-            const numParts = nonEmpty
-                .map(c => parseFloat(c.replace(/[^0-9.]/g, '')))
-                .filter(n => !isNaN(n) && n > 0);
-
-            const prodName = textParts[0] || nonEmpty[0];
-            const unitPrice = numParts[0] || 0;
-            const packPrice = numParts[1] || unitPrice;
-
-            openProductModal();
-            document.getElementById('prod-name').value = prodName;
-            document.getElementById('prod-price-unit').value = unitPrice ? unitPrice.toFixed(2) : '';
-            document.getElementById('prod-stock-unit').value = 10;
-            document.getElementById('prod-price-pack').value = packPrice ? packPrice.toFixed(2) : '';
-            document.getElementById('prod-stock-pack').value = 5;
         }
 
         // =====================================================================
@@ -2941,7 +2571,6 @@
             renderCart();
             renderOrders();
             renderCatalogTable();
-            renderPdfExtractedTable();
             renderCustomers();
             renderCashier();
             renderStaffAccounts();
@@ -2996,10 +2625,7 @@
                 pullIncomingOrdersFromCloud(false);
                 renderOrders();
             }
-            if (tab === 'catalog') {
-                renderCatalogTable();
-                renderPdfExtractedTable();
-            }
+            if (tab === 'catalog') renderCatalogTable();
             if (tab === 'customers') renderCustomers();
             if (tab === 'cashier') renderCashier();
             if (tab === 'team') {
@@ -4313,14 +3939,13 @@
 
         function exportBackupJSON() {
             const backup = {
-                version: '3.3',
+                version: '3.2',
                 exportedAt: new Date().toISOString(),
                 categories,
                 products,
                 orders,
                 clientSavedOrders,
                 customers,
-                pdfExtractedData,
                 staffAccounts,
                 dailyTrackerState,
                 dailyEarningsHistory,
@@ -4349,9 +3974,6 @@
                     if (Array.isArray(data.orders)) orders = data.orders;
                     if (Array.isArray(data.clientSavedOrders)) clientSavedOrders = data.clientSavedOrders;
                     if (Array.isArray(data.customers)) customers = data.customers;
-                    if (data.pdfExtractedData && typeof data.pdfExtractedData === 'object') {
-                        pdfExtractedData = data.pdfExtractedData;
-                    }
                     if (Array.isArray(data.staffAccounts)) staffAccounts = data.staffAccounts;
                     if (data.dailyTrackerState && typeof data.dailyTrackerState === 'object') {
                         dailyTrackerState = data.dailyTrackerState;
@@ -4376,7 +3998,6 @@
                     renderCategories();
                     renderProducts();
                     renderCatalogTable();
-                    renderPdfExtractedTable();
                     renderOrders();
                     renderCustomers();
                     renderCashier();
