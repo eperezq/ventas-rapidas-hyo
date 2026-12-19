@@ -977,7 +977,6 @@
         </div>
     </div>
 
-    <!-- Resto de modales sin cambios -->
     <div id="product-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
@@ -1170,7 +1169,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Comprobante de Pedido</h3>
-                        <span id="receipt-id" class="font-mono text-xs font-bold text-blue-600">#jua-044-01</span>
+                        <span id="receipt-id" class="font-mono text-xs font-bold text-blue-600">#cli-000-01</span>
                     </div>
                 </div>
                 <button type="button" onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
@@ -1346,7 +1345,7 @@
         // =====================================================================
         // LOGO DEL NEGOCIO (ESTILO DXN LOS ANDES O SUBIDA DE IMAGEN EN EQUIPO)
         // =====================================================================
-        let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '987654321';
+        let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '';
         let storeLogo = localStorage.getItem('hyo_store_logo') || '';
         let storeLogoSource = localStorage.getItem('hyo_store_logo_source') || 'default';
 
@@ -1923,7 +1922,7 @@
         }
 
         // =====================================================================
-        // DATOS Y ESTADO GLOBAL
+        // DATOS Y ESTADO GLOBAL (LIMPIO, SIN DATOS DE EJEMPLO)
         // =====================================================================
         const AVAILABLE_UNITS = [
             { value: 'unid', label: 'Unidad' },
@@ -1931,60 +1930,8 @@
         ];
 
         let categories = safeParseJSON('hyo_categories', [
-            'Abarrotes', 'Bebidas', 'Frescos', 'Comidas', 'Otros'
+            'General'
         ]);
-
-        const defaultProducts = [
-            { id: 1, name: 'Arroz Extra Costeño', category: 'Abarrotes', unitPrice: 4.50, unitStock: 40, packPrice: 42.00, packStock: 8 },
-            { id: 2, name: 'Azúcar Rubia', category: 'Abarrotes', unitPrice: 3.80, unitStock: 35, packPrice: 36.00, packStock: 6 },
-            { id: 3, name: 'Aceite Vegetal 1L', category: 'Abarrotes', unitPrice: 8.50, unitStock: 24, packPrice: 98.00, packStock: 4 },
-            { id: 4, name: 'Inca Kola 1.5L', category: 'Bebidas', unitPrice: 7.50, unitStock: 30, packPrice: 42.00, packStock: 10 },
-            { id: 5, name: 'Agua Mineral 625ml', category: 'Bebidas', unitPrice: 2.00, unitStock: 50, packPrice: 24.00, packStock: 12 },
-            { id: 6, name: 'Galletas Soda Field', category: 'Abarrotes', unitPrice: 1.20, unitStock: 60, packPrice: 6.50, packStock: 15 },
-            { id: 7, name: 'Leche Evaporada Gloria', category: 'Abarrotes', unitPrice: 4.20, unitStock: 48, packPrice: 24.50, packStock: 9 },
-            { id: 8, name: 'Menú Ejecutivo del Día', category: 'Comidas', unitPrice: 12.00, unitStock: 25, packPrice: 55.00, packStock: 5 },
-            { id: 9, name: 'Chicha Morada 1L', category: 'Bebidas', unitPrice: 6.00, unitStock: 20, packPrice: 32.00, packStock: 5 },
-            { id: 10, name: 'Huevos Pardos', category: 'Frescos', unitPrice: 0.70, unitStock: 120, packPrice: 18.50, packStock: 14 }
-        ];
-
-        const sampleOrders = [
-            {
-                id: 'jua-044-01',
-                date: '12/12/2026 01:45',
-                customer: 'Juan Pérez (Catálogo)',
-                customerPhone: '987654044',
-                orderType: 'Catálogo Web',
-                paymentMethod: 'Yape',
-                status: 'Pendiente',
-                items: [
-                    { uid: 101, productId: 4, name: 'Inca Kola 1.5L', category: 'Bebidas', price: 7.50, unit: 'unid', quantity: 2 },
-                    { uid: 102, productId: 6, name: 'Galletas Soda Field', category: 'Abarrotes', price: 6.50, unit: 'paq', quantity: 1 }
-                ],
-                total: 21.50,
-                paid: 0,
-                change: 0
-            },
-            {
-                id: 'mar-912-01',
-                date: '12/12/2026 01:10',
-                customer: 'María Quispe',
-                customerPhone: '954321912',
-                orderType: 'Local',
-                paymentMethod: 'Efectivo',
-                status: 'Pagado',
-                items: [
-                    { uid: 103, productId: 8, name: 'Menú Ejecutivo del Día', category: 'Comidas', price: 12.00, unit: 'unid', quantity: 2 }
-                ],
-                total: 24.00,
-                paid: 30.00,
-                change: 6.00
-            }
-        ];
-
-        const sampleCustomers = [
-            { id: 1, name: 'Juan Pérez', phone: '987654044', createdAt: '12/12/2026', lastPurchase: '12/12/2026 01:45', orderIds: ['jua-044-01'] },
-            { id: 2, name: 'María Quispe', phone: '954321912', createdAt: '12/12/2026', lastPurchase: '12/12/2026 01:10', orderIds: ['mar-912-01'] }
-        ];
 
         function normalizeProduct(p) {
             return {
@@ -1996,16 +1943,16 @@
             };
         }
 
-        let storedProducts = safeParseJSON('hyo_products', null);
-        let products = (Array.isArray(storedProducts) && storedProducts.length > 0 ? storedProducts : defaultProducts).map(normalizeProduct);
+        let storedProducts = safeParseJSON('hyo_products', []);
+        let products = (Array.isArray(storedProducts) ? storedProducts : []).map(normalizeProduct);
 
         let drafts = [
             { id: 1, label: 'Orden #1', customer: '', customerPhone: '', orderType: 'Local', paymentMethod: 'Efectivo', items: [] }
         ];
         let activeDraftId = 1;
-        let orders = safeParseJSON('hyo_orders', sampleOrders);
-        let clientSavedOrders = safeParseJSON('hyo_client_orders', [sampleOrders[0]]);
-        let customers = safeParseJSON('hyo_customers', sampleCustomers);
+        let orders = safeParseJSON('hyo_orders', []);
+        let clientSavedOrders = safeParseJSON('hyo_client_orders', []);
+        let customers = safeParseJSON('hyo_customers', []);
         let cloudPollTimer = null;
 
         let selectedCategory = 'Todos';
@@ -2389,7 +2336,7 @@
                     categories = data.categories;
                     localStorage.setItem('hyo_categories', JSON.stringify(categories));
                 }
-                if (Array.isArray(data.products) && data.products.length > 0) {
+                if (Array.isArray(data.products)) {
                     products = data.products.map(normalizeProduct);
                     localStorage.setItem('hyo_products', JSON.stringify(products));
                 }
@@ -2634,7 +2581,7 @@
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-8 text-center">
-                        <p class="text-xs font-semibold text-slate-600">No se encontraron productos</p>
+                        <p class="text-xs font-semibold text-slate-600">No hay productos disponibles en el catálogo</p>
                     </div>
                 `;
                 return;
@@ -3107,7 +3054,7 @@
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200/80 rounded-2xl p-8 text-center">
-                        <p class="text-xs font-semibold text-slate-600">No se encontraron productos</p>
+                        <p class="text-xs font-semibold text-slate-600">No hay productos registrados</p>
                     </div>
                 `;
                 return;
@@ -4106,6 +4053,16 @@
 
             const tbody = document.getElementById('catalog-table-body');
             if (!tbody) return;
+            if (products.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 px-4 text-center text-slate-400">
+                            No hay productos registrados todavía.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
             tbody.innerHTML = products.map(p => `
                 <tr class="hover:bg-slate-50/80">
                     <td class="py-3 px-4 font-semibold text-slate-800">
@@ -4440,3 +4397,4 @@
     </script>
 </body>
 </html>
+```
