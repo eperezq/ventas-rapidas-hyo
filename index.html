@@ -414,9 +414,10 @@
                         <i data-lucide="qr-code" class="w-4 h-4"></i>
                         <span>Compartir QR</span>
                     </button>
-                    <button type="button" onclick="shareCatalogLinkNative()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-xl text-xs flex items-center gap-1.5">
-                        <i data-lucide="share-2" class="w-4 h-4"></i>
-                        <span>Compartir Link</span>
+                    <!-- Botón de compartir reemplazado por QR Yape morado -->
+                    <button type="button" onclick="openYapeQrModal()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white border border-purple-700 font-semibold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-colors">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span>QR Yape</span>
                     </button>
                     <button type="button" onclick="openCategoryModal()" class="admin-only-el px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs flex items-center gap-1.5">
                         <i data-lucide="folder-plus" class="w-4 h-4"></i>
@@ -533,7 +534,7 @@
         <!-- VISTA 5: EQUIPO, LOGO, ROLES GMAIL Y REGISTRO DIARIO/SEMANAL       -->
         <!-- ================================================================= -->
         <div id="view-team" class="hidden space-y-5">
-            <!-- AGREGAR / CAMBIAR LOGO EN EQUIPO (ESTILO DXN LOS ANDES O IMAGEN PROPIA) -->
+            <!-- AGREGAR / CAMBIAR LOGO EN EQUIPO -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -813,6 +814,34 @@
         </div>
     </div>
 
+    <!-- MODAL QR YAPE MORADO (SIN BOTONES INFERIORES DENTRO DEL NAV) -->
+    <div id="yape-qr-modal" onclick="if(event.target===this) closeYapeQrModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#742284] rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-purple-400/30 relative space-y-3">
+            <button type="button" onclick="closeYapeQrModal()" title="Cerrar"
+                class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="flex flex-col items-center pt-1">
+                <div class="flex flex-col items-center text-white select-none">
+                    <span class="w-8 h-8 rounded-lg rounded-bl-none bg-teal-400 text-[#742284] font-extrabold text-xs flex items-center justify-center shadow-xs">S/</span>
+                    <span class="text-2xl font-extrabold italic tracking-tight leading-none -mt-0.5">yape</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-lg flex flex-col items-center relative">
+                <img id="yape-qr-image" src="" alt="QR Yape - Erick Andre Perez Quispe" class="w-full max-w-[270px] aspect-square object-contain rounded-2xl">
+                <div class="-mt-3 bg-teal-400 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md">
+                    Paga aquí con Yape
+                </div>
+            </div>
+
+            <div class="text-center pt-1">
+                <p id="yape-holder-name" class="text-white font-extrabold text-base tracking-wide">Erick Andre Perez Quispe</p>
+            </div>
+        </div>
+    </div>
+
     <div id="staff-login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -976,7 +1005,7 @@
         </div>
     </div>
 
-    <!-- Resto de modales sin cambios -->
+    <!-- Resto de modales -->
     <div id="product-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
@@ -1343,7 +1372,79 @@
         }
 
         // =====================================================================
-        // LOGO DEL NEGOCIO (ESTILO DXN LOS ANDES O SUBIDA DE IMAGEN EN EQUIPO)
+        // MODAL QR YAPE MORADO
+        // =====================================================================
+        let yapeQrImage = localStorage.getItem('hyo_yape_qr_image') || '';
+        const yapeHolderName = 'Erick Andre Perez Quispe';
+
+        function buildDefaultYapeQrSvgDataUrl() {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+                <rect width="360" height="360" rx="24" fill="#ffffff"/>
+                <g fill="#742284">
+                    <rect x="24" y="24" width="84" height="84" rx="12"/>
+                    <rect x="38" y="38" width="56" height="56" rx="6" fill="#ffffff"/>
+                    <rect x="50" y="50" width="32" height="32" rx="4"/>
+                    <rect x="252" y="24" width="84" height="84" rx="12"/>
+                    <rect x="266" y="38" width="56" height="56" rx="6" fill="#ffffff"/>
+                    <rect x="278" y="50" width="32" height="32" rx="4"/>
+                    <rect x="24" y="252" width="84" height="84" rx="12"/>
+                    <rect x="38" y="266" width="56" height="56" rx="6" fill="#ffffff"/>
+                    <rect x="50" y="278" width="32" height="32" rx="4"/>
+                    <rect x="128" y="32" width="16" height="16" rx="3"/>
+                    <rect x="156" y="48" width="16" height="16" rx="3"/>
+                    <rect x="188" y="28" width="16" height="16" rx="3"/>
+                    <rect x="216" y="56" width="16" height="16" rx="3"/>
+                    <rect x="132" y="80" width="24" height="16" rx="3"/>
+                    <rect x="176" y="88" width="20" height="16" rx="3"/>
+                    <rect x="212" y="96" width="24" height="16" rx="3"/>
+                    <rect x="32" y="128" width="16" height="20" rx="3"/>
+                    <rect x="64" y="136" width="20" height="16" rx="3"/>
+                    <rect x="44" y="172" width="24" height="16" rx="3"/>
+                    <rect x="84" y="184" width="16" height="24" rx="3"/>
+                    <rect x="32" y="216" width="20" height="16" rx="3"/>
+                    <rect x="264" y="132" width="16" height="20" rx="3"/>
+                    <rect x="296" y="144" width="24" height="16" rx="3"/>
+                    <rect x="268" y="176" width="24" height="16" rx="3"/>
+                    <rect x="312" y="188" width="16" height="24" rx="3"/>
+                    <rect x="280" y="220" width="24" height="16" rx="3"/>
+                    <rect x="132" y="264" width="20" height="16" rx="3"/>
+                    <rect x="168" y="276" width="24" height="16" rx="3"/>
+                    <rect x="208" y="264" width="20" height="20" rx="3"/>
+                    <rect x="148" y="304" width="24" height="16" rx="3"/>
+                    <rect x="192" y="312" width="28" height="16" rx="3"/>
+                </g>
+                <circle cx="180" cy="180" r="40" fill="#742284"/>
+                <rect x="168" y="152" width="24" height="20" rx="6" fill="#2dd4bf"/>
+                <text x="180" y="166" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="11" fill="#742284">S/</text>
+                <text x="180" y="196" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-style="italic" font-weight="800" font-size="22" fill="#ffffff">yape</text>
+            </svg>`;
+            return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+        }
+
+        function openYapeQrModal() {
+            triggerHaptic(18);
+            const img = document.getElementById('yape-qr-image');
+            const holderEl = document.getElementById('yape-holder-name');
+            if (img) {
+                img.src = yapeQrImage || buildDefaultYapeQrSvgDataUrl();
+            }
+            if (holderEl) {
+                holderEl.textContent = yapeHolderName;
+            }
+            const modal = document.getElementById('yape-qr-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeYapeQrModal() {
+            const modal = document.getElementById('yape-qr-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // LOGO DEL NEGOCIO
         // =====================================================================
         let storeWhatsApp = localStorage.getItem('hyo_store_whatsapp') || '987654321';
         let storeLogo = localStorage.getItem('hyo_store_logo') || '';
@@ -4343,7 +4444,7 @@
 
         function exportBackupJSON() {
             const backup = {
-                version: '3.4',
+                version: '3.5',
                 exportedAt: new Date().toISOString(),
                 categories,
                 products,
@@ -4357,6 +4458,7 @@
                 storeWhatsApp,
                 storeLogo,
                 storeLogoSource,
+                yapeQrImage,
                 firebaseDbUrl
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -4381,16 +4483,9 @@
                     if (Array.isArray(data.clientSavedOrders)) clientSavedOrders = data.clientSavedOrders;
                     if (Array.isArray(data.customers)) customers = data.customers;
                     if (Array.isArray(data.staffAccounts)) staffAccounts = data.staffAccounts;
-                    if (data.dailyTrackerState && typeof data.dailyTrackerState === 'object') {
-                        dailyTrackerState = data.dailyTrackerState;
-                    }
-                    if (Array.isArray(data.dailyEarningsHistory)) {
-                        dailyEarningsHistory = data.dailyEarningsHistory;
-                    }
-                    if (Array.isArray(data.weeklyEarningsRecords)) {
-                        weeklyEarningsRecords = data.weeklyEarningsRecords;
-                    }
-                    ensureDailyTrackerCurrentDay(false);
+                    if (data.dailyTrackerState) dailyTrackerState = data.dailyTrackerState;
+                    if (Array.isArray(data.dailyEarningsHistory)) dailyEarningsHistory = data.dailyEarningsHistory;
+                    if (Array.isArray(data.weeklyEarningsRecords)) weeklyEarningsRecords = data.weeklyEarningsRecords;
                     if (typeof data.storeWhatsApp === 'string') {
                         storeWhatsApp = data.storeWhatsApp;
                         localStorage.setItem('hyo_store_whatsapp', storeWhatsApp);
@@ -4399,18 +4494,22 @@
                         storeLogo = data.storeLogo;
                         if (storeLogo) localStorage.setItem('hyo_store_logo', storeLogo);
                         else localStorage.removeItem('hyo_store_logo');
-                        if (typeof data.storeLogoSource === 'string') {
-                            storeLogoSource = data.storeLogoSource;
-                            localStorage.setItem('hyo_store_logo_source', storeLogoSource);
-                        }
-                        applyStoreLogoUI();
+                    }
+                    if (typeof data.storeLogoSource === 'string') {
+                        storeLogoSource = data.storeLogoSource;
+                        localStorage.setItem('hyo_store_logo_source', storeLogoSource);
+                    }
+                    if (typeof data.yapeQrImage === 'string' && data.yapeQrImage) {
+                        yapeQrImage = data.yapeQrImage;
+                        localStorage.setItem('hyo_yape_qr_image', yapeQrImage);
                     }
                     if (typeof data.firebaseDbUrl === 'string' && data.firebaseDbUrl) {
-                        firebaseDbUrl = data.firebaseDbUrl;
+                        firebaseDbUrl = data.firebaseDbUrl.replace(/\/+$/, '');
                         localStorage.setItem('hyo_firebase_db_url', firebaseDbUrl);
-                        updateCloudStatusUI();
                     }
                     saveToStorage();
+                    applyStoreLogoUI();
+                    updateCloudStatusUI();
                     renderCategories();
                     renderProducts();
                     renderCatalogTable();
@@ -4419,6 +4518,9 @@
                     renderCashier();
                     renderStaffAccounts();
                     renderTeamEarningsTracker();
+                    renderClientCategories();
+                    renderClientProducts();
+                    renderClientHistory();
                     closeAppGuideModal();
                     showToast('Datos restaurados correctamente');
                 } catch (err) {
@@ -4434,7 +4536,7 @@
             toast.classList.remove('translate-y-24', 'opacity-0');
             setTimeout(() => {
                 toast.classList.add('translate-y-24', 'opacity-0');
-            }, 2600);
+            }, 2400);
         }
     </script>
 </body>
