@@ -681,15 +681,15 @@
                 </div>
             </div>
 
-            <!-- GESTIÓN DE CUENTAS Y ROLES CON GMAIL -->
+            <!-- GESTIÓN DE CUENTAS, ROLES Y CONTRASEÑAS -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>
-                            <span>Cuentas y Roles con Google Gmail</span>
+                            <span>Cuentas, Roles y Contraseñas</span>
                         </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Define qué correos Gmail tienen acceso como Administrador o como Empleado</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Define qué correos Gmail tienen acceso, su rol y administra la contraseña de cada integrante</p>
                     </div>
                     <div class="text-xs bg-blue-50 text-blue-700 px-3 py-1.5 rounded-xl font-semibold">
                         Sesión activa: <span id="active-staff-email-label">-</span>
@@ -697,14 +697,19 @@
                 </div>
 
                 <form onsubmit="addOrUpdateStaffAccount(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                    <div class="sm:col-span-4">
+                    <div class="sm:col-span-3">
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre del integrante</label>
                         <input type="text" id="staff-name-input" required placeholder="Ej. María Gómez"
                             class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
                     </div>
-                    <div class="sm:col-span-5">
+                    <div class="sm:col-span-3">
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Correo Google Gmail</label>
                         <input type="email" id="staff-email-input" required placeholder="ejemplo@gmail.com"
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Contraseña</label>
+                        <input type="text" id="staff-password-input" placeholder="Asignar contraseña"
                             class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
                     </div>
                     <div class="sm:col-span-3 flex flex-col justify-end gap-1.5">
@@ -728,6 +733,7 @@
                                 <th class="py-2.5 px-4">Usuario</th>
                                 <th class="py-2.5 px-4">Correo Gmail</th>
                                 <th class="py-2.5 px-4">Rol</th>
+                                <th class="py-2.5 px-4">Contraseña</th>
                                 <th class="py-2.5 px-4 text-right">Acciones</th>
                             </tr>
                         </thead>
@@ -738,7 +744,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
                     <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80">
                         <p class="font-bold text-indigo-900">Rol: Administrador</p>
-                        <p class="text-[11px] text-indigo-800 mt-1">Control total: editar productos y precios, ver resumen de caja, configurar nube/WhatsApp, gestionar cuentas Gmail y registro diario/semanal.</p>
+                        <p class="text-[11px] text-indigo-800 mt-1">Control total: editar productos y precios, ver resumen de caja, configurar nube/WhatsApp, gestionar cuentas Gmail, cambiar contraseñas de todos y registro diario/semanal.</p>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <p class="font-bold text-slate-800">Rol: Empleado</p>
@@ -814,6 +820,7 @@
         </div>
     </div>
 
+    <!-- MODAL DE ACCESO ADMINISTRADOR / EMPLEADO CON CONTRASEÑA -->
     <div id="staff-login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -823,7 +830,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Acceso Administrador / Empleado</h3>
-                        <p class="text-[11px] text-slate-500">Ingresa con tu cuenta de Google Gmail</p>
+                        <p class="text-[11px] text-slate-500">Ingresa con tu cuenta de Google Gmail y contraseña</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeStaffLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
@@ -855,14 +862,67 @@
                         <input type="email" id="login-gmail-input" required placeholder="tu.correo@gmail.com"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
                     </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Contraseña</label>
+                        <div class="relative">
+                            <input type="password" id="login-password-input" required placeholder="Ingresa tu contraseña"
+                                class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
+                            <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" title="Mostrar / ocultar contraseña"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
                     <p id="first-admin-hint" class="text-[11px] text-slate-500 bg-blue-50/70 p-2.5 rounded-xl border border-blue-100">
-                        Si aún no hay administrador registrado, el primer correo Gmail que ingrese quedará configurado como <strong>Administrador Principal</strong>.
+                        Si aún no hay administrador registrado, el primer correo Gmail y contraseña que ingreses quedará configurado como <strong>Administrador Principal</strong>.
                     </p>
                     <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs">
                         Entrar al Panel
                     </button>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA QUE EL ADMINISTRADOR CAMBIE LA CONTRASEÑA DE CUALQUIER USUARIO -->
+    <div id="change-password-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Cambiar Contraseña</h3>
+                        <p id="change-pass-user-label" class="text-[11px] text-slate-500">-</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveChangedPassword(event)" class="space-y-3">
+                <input type="hidden" id="change-pass-staff-id">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nueva contraseña</label>
+                    <div class="relative">
+                        <input type="password" id="change-pass-new-input" required placeholder="Escribe la nueva contraseña"
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-500">
+                        <button type="button" onclick="togglePasswordVisibility('change-pass-new-input', this)"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeChangePasswordModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs">
+                        Guardar Contraseña
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1666,12 +1726,29 @@
         }
 
         // =====================================================================
-        // AUTENTICACIÓN Y ROLES
+        // AUTENTICACIÓN, ROLES Y CONTRASEÑAS
         // =====================================================================
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            const icon = btnEl?.querySelector('i');
+            if (icon) {
+                icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+                safeCreateIcons();
+            }
+        }
+
         function openStaffLoginModal() {
             const hint = document.getElementById('first-admin-hint');
             if (hint) {
                 hint.style.display = staffAccounts.length === 0 ? 'block' : 'none';
+            }
+            const passInput = document.getElementById('login-password-input');
+            if (passInput) {
+                passInput.value = '';
+                passInput.type = 'password';
             }
             const modal = document.getElementById('staff-login-modal');
             modal.classList.remove('hidden');
@@ -1687,7 +1764,7 @@
 
         async function loginWithGooglePopup() {
             if (!firebaseDbUrl || !firebaseApiKey || !window.firebase) {
-                showToast('Ingresa tu correo Gmail en el campo de abajo para entrar');
+                showToast('Ingresa tu correo Gmail y contraseña abajo para entrar');
                 document.getElementById('login-gmail-input')?.focus();
                 return;
             }
@@ -1705,24 +1782,29 @@
                 const result = await firebase.auth().signInWithPopup(provider);
                 const user = result.user;
                 if (user && user.email) {
-                    completeStaffLogin(user.email, user.displayName || user.email.split('@')[0]);
+                    completeStaffLogin(user.email, user.displayName || user.email.split('@')[0], '', true);
                 }
             } catch (err) {
-                showToast('No se pudo abrir ventana Google. Usa el acceso directo por correo abajo.');
+                showToast('No se pudo abrir ventana Google. Usa el acceso directo por correo y contraseña.');
             }
         }
 
         function loginWithGmailForm(e) {
             e.preventDefault();
             const email = document.getElementById('login-gmail-input').value.trim().toLowerCase();
+            const password = document.getElementById('login-password-input').value;
             if (!email || !email.includes('@')) {
                 showToast('Ingresa un correo Gmail válido');
                 return;
             }
-            completeStaffLogin(email, email.split('@')[0]);
+            if (!password) {
+                showToast('Ingresa tu contraseña');
+                return;
+            }
+            completeStaffLogin(email, email.split('@')[0], password, false);
         }
 
-        function completeStaffLogin(rawEmail, displayName) {
+        function completeStaffLogin(rawEmail, displayName, rawPassword = '', isGoogleOAuth = false) {
             const email = rawEmail.trim().toLowerCase();
 
             if (staffAccounts.length === 0) {
@@ -1730,7 +1812,8 @@
                     id: Date.now(),
                     name: displayName || 'Administrador',
                     email: email,
-                    role: 'admin'
+                    role: 'admin',
+                    password: rawPassword || ''
                 });
                 localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
                 if (firebaseDbUrl) syncAllToCloud(false);
@@ -1740,6 +1823,20 @@
             if (!account) {
                 showToast('Este correo Gmail no tiene rol asignado. Pide acceso al Administrador.');
                 return;
+            }
+
+            if (!isGoogleOAuth) {
+                if (account.password) {
+                    if (account.password !== rawPassword) {
+                        showToast('Contraseña incorrecta');
+                        return;
+                    }
+                } else {
+                    // Si es una cuenta antigua sin contraseña aún, la establece en el primer acceso
+                    account.password = rawPassword;
+                    localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+                    if (firebaseDbUrl) syncAllToCloud(false);
+                }
             }
 
             currentStaffSession = {
@@ -1780,6 +1877,7 @@
             if (!isAdminRole()) return;
             const name = document.getElementById('staff-name-input').value.trim();
             const email = document.getElementById('staff-email-input').value.trim().toLowerCase();
+            const password = document.getElementById('staff-password-input').value;
             const role = document.getElementById('staff-role-input').value;
 
             if (!name || !email) return;
@@ -1788,27 +1886,67 @@
             if (existing) {
                 existing.name = name;
                 existing.role = role;
+                if (password) existing.password = password;
                 if (currentStaffSession && currentStaffSession.email === email) {
                     currentStaffSession.role = role;
                     currentStaffSession.name = name;
                     localStorage.setItem('hyo_staff_session', JSON.stringify(currentStaffSession));
                 }
-                showToast('Rol de cuenta actualizado');
+                showToast('Rol y contraseña actualizados');
             } else {
                 staffAccounts.push({
                     id: Date.now(),
                     name,
                     email,
-                    role
+                    role,
+                    password: password || ''
                 });
                 showToast(`Cuenta ${email} agregada como ${role}`);
             }
 
             document.getElementById('staff-name-input').value = '';
             document.getElementById('staff-email-input').value = '';
+            document.getElementById('staff-password-input').value = '';
             localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
             if (firebaseDbUrl) syncAllToCloud(false);
             renderStaffAccounts();
+        }
+
+        function openChangePasswordModal(staffId) {
+            if (!isAdminRole()) return;
+            const target = staffAccounts.find(a => a.id === staffId);
+            if (!target) return;
+            document.getElementById('change-pass-staff-id').value = target.id;
+            document.getElementById('change-pass-user-label').textContent = `${target.name} (${target.email})`;
+            const input = document.getElementById('change-pass-new-input');
+            input.value = target.password || '';
+            input.type = 'password';
+            const modal = document.getElementById('change-password-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeChangePasswordModal() {
+            const modal = document.getElementById('change-password-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveChangedPassword(e) {
+            e.preventDefault();
+            if (!isAdminRole()) return;
+            const id = Number(document.getElementById('change-pass-staff-id').value);
+            const newPass = document.getElementById('change-pass-new-input').value;
+            const target = staffAccounts.find(a => a.id === id);
+            if (!target || !newPass) return;
+
+            target.password = newPass;
+            localStorage.setItem('hyo_staff_accounts', JSON.stringify(staffAccounts));
+            if (firebaseDbUrl) syncAllToCloud(false);
+            renderStaffAccounts();
+            closeChangePasswordModal();
+            showToast(`Contraseña de ${target.name} actualizada`);
         }
 
         function removeStaffAccount(id) {
@@ -1843,7 +1981,13 @@
                             acc.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-blue-100 text-blue-700'
                         }">${acc.role === 'admin' ? 'Administrador' : 'Empleado'}</span>
                     </td>
-                    <td class="py-2.5 px-4 text-right">
+                    <td class="py-2.5 px-4 font-mono text-[11px] text-slate-600">
+                        ${acc.password ? '••••••' : '<span class="text-amber-600 font-sans font-semibold">Sin asignar</span>'}
+                    </td>
+                    <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="openChangePasswordModal(${acc.id})" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold rounded-lg">
+                            Cambiar clave
+                        </button>
                         <button type="button" onclick="removeStaffAccount(${acc.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg">
                             Quitar
                         </button>
@@ -4301,7 +4445,7 @@
 
         function exportBackupJSON() {
             const backup = {
-                version: '3.4',
+                version: '3.5',
                 exportedAt: new Date().toISOString(),
                 categories,
                 products,
@@ -4397,3 +4541,4 @@
     </script>
 </body>
 </html>
+```
